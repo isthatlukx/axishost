@@ -42,7 +42,7 @@ pub struct St {
     errs: Vec<(String, Err_)>, err_last: Option<usize>, err_ver: u64,
     f8: Vec<String>, f8_ver: u64, game: GameLog, hitches: Vec<Instant>,
     auto: bool, known: Option<HashSet<String>>, pending: HashMap<String, String>, stamps: HashMap<PathBuf, u128>, dirty: HashSet<PathBuf>,
-    pub requests: Vec<Request>, pub joins: Vec<Join>, denied: HashSet<String>, armed: Option<Instant>, pub public: String,
+    pub requests: Vec<Request>, pub joins: Vec<Join>, crashes: Vec<Instant>, denied: HashSet<String>, armed: Option<Instant>, pub public: String,
 }
 #[derive(Default)]
 struct GameLog { file: PathBuf, pos: u64, base: u64, local: bool }
@@ -82,6 +82,23 @@ impl Host {
         drop(db);
         self.sql_raw("CREATE DATABASE IF NOT EXISTS axis CHARACTER SET utf8mb4", "", false).await?;
         Ok(())
+    }
+    /// zaloha databaze pri kazdem startu, poslednich 10 zustava
+    pub async fn backup(&self) -> Result<String> {
+        self.ensure_db().await?;
+        let d = self.dir.join("backups");
+        std::fs::create_dir_all(&d)?;
+        let name = format!("databaze-{}.sql", Local::now().format("%Y-%m-%d_%H-%M-%S"));
+        let tmp = d.join("tmp.part");
+        let o = command(&self.db_bin("mariadb-dump")).args(["--no-defaults", "-h127.0.0.1", &format!("-P{DB_PORT}"), "-uroot", "--single-transaction", "--routines", "--default-character-set=utf8mb4"])
+            .arg(format!("--result-file={}", tmp.display())).arg("axis").stdin(Stdio::null()).kill_on_drop(true).output();
+        let o = tokio::time::timeout(Duration::from_secs(120), o).await.map_err(|_| anyhow!("trvá moc dlouho"))??;
+        if !o.status.success() { bail!("{}", String::from_utf8_lossy(&o.stderr).trim()) }
+        std::fs::rename(&tmp, d.join(&name))?;
+        let mut old: Vec<_> = std::fs::read_dir(&d)?.flatten().map(|e| e.path()).filter(|p| name_of(p).starts_with("databaze-")).collect();
+        old.sort();
+        for p in old.iter().rev().skip(10) { let _ = std::fs::remove_file(p); }
+        Ok(format!("Záloha hotová ({name})"))
     }
     async fn sql_raw(&self, sql: &str, db: &str, force: bool) -> Result<String> {
         let mut c = command(&self.db_bin("mariadb"));
@@ -172,6 +189,7 @@ impl Host {
             st.known = None; st.pending.clear(); st.stamps.clear(); st.dirty.clear();
             st.game = game_start();
         }
+        if let Err(e) = self.backup().await { self.log(&format!("panel: zaloha databaze selhala: {e}")); }
         if let Err(e) = self.import_sql().await { self.log(&format!("panel: SQL import selhal: {e}")); }
         self.write_axis_cfg()?;
         self.write_access_cfg()?;
@@ -197,9 +215,16 @@ impl Host {
                     }
                 }
             }
+            let mut crashed = false;
             let _ = tokio::time::timeout(Duration::from_secs(3), async { let _ = a.await; let _ = b.await; }).await;
-            let again = { let mut st = me.st.lock().unwrap(); st.pid = None; st.stdin = None; st.started = None; st.stop_at = None; st.running.clear(); st.players.clear(); st.cpu = 0.0; st.ram = 0; std::mem::take(&mut st.restart) };
-            me.log("--- panel: server vypnuty ---");
+            let again = { let mut st = me.st.lock().unwrap();
+                // spadl sam od sebe: znovu nahodit, ale nejvys 3x za 10 minut
+                if st.stop_at.is_none() && st.started.is_some_and(|t| t.elapsed() > Duration::from_secs(20)) {
+                    st.crashes.retain(|t| t.elapsed() < Duration::from_secs(600));
+                    if st.crashes.len() < 3 { st.crashes.push(Instant::now()); st.restart = true; crashed = true; }
+                }
+                st.pid = None; st.stdin = None; st.started = None; st.stop_at = None; st.running.clear(); st.players.clear(); st.cpu = 0.0; st.ram = 0; std::mem::take(&mut st.restart) };
+            me.log(if crashed { "--- panel: server spadl, zapinam ho znovu ---" } else { "--- panel: server vypnuty ---" });
             if again { restart_soon(me).await; }
         });
         Ok("Startuju server".into())

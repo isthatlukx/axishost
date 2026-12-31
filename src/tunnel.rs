@@ -52,13 +52,13 @@ async fn serve(app: Arc<App>, conn: Connection) {
     let from = loop_ip(&id, 77);
     let udp = tokio::spawn(serve_udp(conn.clone(), from));
     while let Ok((send, mut recv)) = conn.accept_bi().await {
-        let app = app.clone();
+        let (app, c2) = (app.clone(), conn.clone());
         tokio::spawn(async move {
             let mut kind = [0u8; 1];
             if recv.read_exact(&mut kind).await.is_err() { return }
             let io = tokio::io::join(recv, send);
             match kind[0] {
-                b'P' => crate::web::serve_io(app, io, crate::web::Peer::Remote(id.to_z32())).await,
+                b'P' => crate::web::serve_io(app, io, crate::web::Peer::Remote(id.to_z32()), crate::web::Link(Some(c2))).await,
                 b'G' => {
                     let mut io = io;
                     if let Ok(mut t) = dial_game(from).await { let _ = tokio::io::copy_bidirectional(&mut io, &mut t).await; }
@@ -169,7 +169,7 @@ pub struct Client {
     pub game_port: u16,
     tasks: Mutex<Vec<tokio::task::JoinHandle<()>>>,
 }
-fn direct(c: &Connection) -> bool { c.paths().iter().any(|p| p.is_selected() && p.is_ip()) }
+pub fn direct(c: &Connection) -> bool { c.paths().iter().any(|p| p.is_selected() && p.is_ip()) }
 #[derive(Default)]
 struct Peers { by_addr: HashMap<SocketAddr, (u16, u16)>, by_flow: HashMap<u16, SocketAddr>, next: u16 }
 

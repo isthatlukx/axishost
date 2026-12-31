@@ -237,6 +237,11 @@
   .addp { display: flex; gap: 8px; margin-top: 14px; } .addp input { flex: 1; min-width: 0; padding: 10px 14px; border-radius: 10px; background: #111; border: 1px solid #2a2a2a; color: var(--txt); font: 13px "Segoe UI", sans-serif; }
   .addp button { white-space: nowrap; } #acc .frow .sel { background: #34d39922; color: #34d399; border-color: #34d39955; }
   #req { width: 330px; } #req button { white-space: nowrap; padding: 8px 6px; font-size: 12.5px; }
+  /* doladeni */
+  #fList { padding: 4px 0 !important; } .fr { padding-inline: 16px !important; } .fr span:nth-child(3) { justify-content: flex-end; }
+  .ghead { justify-content: flex-start !important; text-align: left !important; } .ghead span { margin-left: auto; }
+  #dbt .scroll:has(#dGrid:empty) { display: none; }
+  #dbt .bar { gap: 8px; } #dSql { border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
 </style>
 </head>
 <body class="norail">
@@ -289,6 +294,7 @@
     <div class="kv">Uptime <b id="up">-</b></div>
     <div class="kv">Databáze <span class="badge" id="db">-</span></div>
     <div class="kv">Resources <b id="resCount">-</b></div>
+    <div class="kv" id="linkRow" hidden>Spojení <b id="link"></b></div>
   </div>
   <nav class="card">
     <button data-tab="files"><svg class="i"><use href="#i-folder"/></svg>Soubory</button>
@@ -323,10 +329,10 @@
   <section id="err">
     <div class="card toolbar">
       <div class="bar">
-        <label class="check"><input type="checkbox" id="showInfo">ukázat i neškodné</label>
+        <label class="check" hidden><input type="checkbox" id="showInfo">ukázat i neškodné</label>
         <span class="grow"></span>
         <button class="main" id="errClear"><svg class="i"><use href="#i-trash"/></svg>Vymazat</button>
-        <button class="main" id="errCopy">Kopírovat všechno pro Claude</button>
+        <button class="main" id="errCopy">Kopírovat všechno</button>
       </div>
     </div>
     <div id="errList"></div>
@@ -338,7 +344,7 @@
         <span>Chyby a varování z F8 ve hře</span>
         <span class="grow"></span>
         <button class="main" id="f8Clear"><svg class="i"><use href="#i-trash"/></svg>Vymazat</button>
-        <button class="main" id="f8Copy">Kopírovat všechno pro Claude</button>
+        <button class="main" id="f8Copy">Kopírovat všechno</button>
       </div>
     </div>
     <div class="card"><pre id="f8Log" style="margin:0;max-height:calc(100vh - 230px);overflow:auto;white-space:pre-wrap;word-break:break-word;user-select:text;font-size:12px;line-height:1.6"></pre></div>
@@ -399,7 +405,7 @@
     <div class="card toolbar"><div class="bar" id="dTables"></div></div>
     <div class="card scroll"><table id="dGrid"></table></div>
     <div class="bar"><button id="dPrev">Předchozí</button><button id="dNext">Další</button><span id="dInfo"></span></div>
-    <div class="card"><textarea id="dSql" spellcheck="false" placeholder="SQL, např. SELECT * FROM users"></textarea><div class="bar"><span class="grow"></span><button class="main" id="dRun">Spustit SQL</button></div></div>
+    <div class="card"><textarea id="dSql" spellcheck="false" placeholder="SQL, např. SELECT * FROM users"></textarea><div class="bar"><span class="grow"></span><button id="dDir">Otevřít zálohy</button><button id="dBack">Zálohovat databázi</button><button class="main" id="dRun">Spustit SQL</button></div></div>
   </section>
 
   <section id="acc">
@@ -724,7 +730,8 @@ const unit = (id, v, u) => $(id).innerHTML = Number(v) + '<small>' + u + '</smal
 let ticks = 0;
 async function tick() {
   try {
-    const s = await api('/api/state?since=' + since);
+    const t0 = performance.now(), s = await api('/api/state?since=' + since), ms = Math.round(performance.now() - t0);
+    if (s.link) { $('linkRow').hidden = false; $('link').textContent = (s.link === 'primo' ? 'napřímo' : 'přes zálohu') + ' · ' + ms + ' ms'; $('link').style.color = s.link === 'primo' ? '#34d399' : 'var(--warn)'; }
     if (s.needKey) return location.href = '/#key';
     const changed = s.state !== state; state = s.state; since = s.seq; addLog([].concat(s.log || []));
     badge('state', s.state, names[s.state]);
@@ -899,6 +906,8 @@ $('files').ondrop = async e => {
   upload(out);
 };
 // ---- databaze ----
+// zaloha se dela i sama pri kazdem startu serveru
+$('dBack').onclick = () => act('/api/db/backup', {}); $('dDir').hidden = remote; $('dDir').onclick = () => act('/api/open', { name: ':backups' });
 let table = '', page = 0;
 function drawGrid(r, keys) {
   const t = $('dGrid'), cols = [].concat(r.cols || []), rows = [].concat(r.rows || []); t.textContent = '';
@@ -926,6 +935,8 @@ async function loadDb() {
   const j = await api('/api/db'); if (!j.tables) return fail(j);
   const box = $('dTables'); box.textContent = '';
   const names = [].concat(j.tables);
+  if (!names.includes(table)) { table = names[0] || ''; page = 0; if (table) loadTable(); }
+  $('dPrev').hidden = $('dNext').hidden = !table;
   for (const n of names) { const b = el('button', n === table ? 'on' : '', n); b.onclick = () => { table = n; page = 0; loadDb(); loadTable(); }; box.append(b); }
   if (!names.length) box.append(el('span', '', 'Databáze je zatím prázdná'));
 }

@@ -34,15 +34,15 @@ impl App {
     fn settings(&self) -> Value { std::fs::read(self.dir.join("settings.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or(json!({})) }
     pub fn hosts(&self) -> Value { let s = self.settings(); if s["hosts"].is_array() { s["hosts"].clone() } else { json!([]) } }
     pub fn my_name(&self) -> String { self.settings()["name"].as_str().unwrap_or("").to_string() }
-    pub fn remember(&self, code: &str, name: &str) -> Result<()> {
+    pub fn remember(&self, code: &str, title: &str, name: &str) -> Result<()> {
         let mut h: Vec<Value> = self.hosts().as_array().cloned().unwrap_or_default();
-        h.retain(|x| x != code); h.insert(0, json!(code)); h.truncate(5);
+        h.retain(|x| x["code"] != code); h.insert(0, json!({ "code": code, "title": title })); h.truncate(5);
         std::fs::write(self.dir.join("settings.json"), serde_json::to_string_pretty(&json!({ "name": name.chars().take(24).collect::<String>(), "hosts": h }))?)?;
         Ok(())
     }
     pub fn forget(&self, code: &str) -> Result<()> {
         let mut s = self.settings();
-        if let Some(h) = s["hosts"].as_array_mut() { h.retain(|x| x != code); }
+        if let Some(h) = s["hosts"].as_array_mut() { h.retain(|x| x["code"] != code); }
         std::fs::write(self.dir.join("settings.json"), serde_json::to_string_pretty(&s)?)?;
         Ok(())
     }
