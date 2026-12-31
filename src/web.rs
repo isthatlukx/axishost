@@ -274,9 +274,9 @@ async fn hub_connect(State(a): A, B(b): B) -> R {
     let c = match tunnel::Client::connect(ep, id).await {
         Ok(c) => c,
         Err(e) => {
-            let (e, me) = (format!("{e:#}"), a.net());
-            let why = if e.contains("vlastní kód") { return bail_msg(&e) } else if me != "ok" { "Tvůj počítač se nedostane ke spojovacímu serveru. Vypni na chvíli VPN nebo antivirus a zkus to znovu." } else { "Kámoš teď není dostupný. Má otevřený Axis Host a dal Hostovat server? U tlačítka Kód pro kámoše mu musí svítit zelená." };
-            return Err(Fail(StatusCode::BAD_REQUEST, format!("{why}\n\nPodrobnosti: {}", if me != "ok" && !me.is_empty() { me } else { e })));
+            let e = format!("{e:#}");
+            let why = if e.contains("vlastní kód") { return bail_msg(&e) } else if e.contains("nejde internet") { "Tvůj počítač se nedostane na internet. Zkontroluj připojení, VPN nebo antivirus." } else if e.contains("nikdo nehostuje") { "Kámoš teď nehostuje, nebo má starou verzi. Musí mít 1.0.4 nebo novější a dát Hostovat server." } else { "Kámoš teď není dostupný. Má otevřený Axis Host a dal Hostovat server? U tlačítka Kód pro kámoše mu musí svítit zelená." };
+            return Err(Fail(StatusCode::BAD_REQUEST, format!("{why}\n\nPodrobnosti: {}", e.chars().take(300).collect::<String>())));
         }
     };
     let http = reqwest::Client::builder().no_proxy().timeout(std::time::Duration::from_secs(10)).build()?;

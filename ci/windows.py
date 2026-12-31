@@ -26,6 +26,17 @@ for _ in range(40):
     if js(req(B + 'api/state?since=0', tok=T))['state'] == 'off': break
     time.sleep(.5)
 ck('vypnuti', js(req(B + 'api/state?since=0', tok=T))['state'] == 'off')
+# tlacitko Hrat: hru musi spustit Pruzkumnik, jinak ji FiveM odmitne
+import winreg
+pf = os.path.abspath('rodic.txt').replace('\\', '/'); ps = os.path.abspath('rodic.ps1')
+open(ps, 'w').write("$p=(Get-CimInstance Win32_Process -Filter \"ProcessId=$PID\").ParentProcessId; ((Get-CimInstance Win32_Process -Filter \"ProcessId=$p\").Name + ' ' + $args[0]) | Out-File -Encoding ascii '" + pf + "'")
+winreg.SetValueEx(winreg.CreateKey(winreg.HKEY_CURRENT_USER, r'Software\Classes\fivem'), 'URL Protocol', 0, winreg.REG_SZ, '')
+winreg.SetValueEx(winreg.CreateKey(winreg.HKEY_CURRENT_USER, r'Software\Classes\fivem\shell\open\command'), '', 0, winreg.REG_SZ, f'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "{ps}" "%1"')
+req(B + 'api/power', {'action': 'play'}, T)
+for _ in range(60):
+    if os.path.exists(pf): break
+    time.sleep(.5)
+time.sleep(1); x = open(pf).read().strip() if os.path.exists(pf) else 'nic se nespustilo'; print('hru spustil:', x); ck('hru spousti Pruzkumnik', x.lower().startswith('explorer.exe') and 'fivem://connect/127.0.0.1:30120' in x, x)
 # nahrada za hru, at jde zmerit tunel
 class S(http.server.BaseHTTPRequestHandler):
     def do_GET(s): b = b'x' * 2000000 if s.path == '/big' else s.client_address[0].encode(); s.send_response(200); s.send_header('Content-Length', str(len(b))); s.end_headers(); s.wfile.write(b)

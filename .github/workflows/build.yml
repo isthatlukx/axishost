@@ -30,6 +30,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: cargo build --release --locked
+      - name: Pripojeni, kdyz sit nepusti verejne spojovaci servery
+        run: |
+          for h in euc1-1 use1-1 usw1-1 aps1-1; do echo | openssl s_client -connect $h.relay.n0.iroh.link:443 -servername $h.relay.n0.iroh.link 2>/dev/null | openssl x509 -noout -ext subjectAltName | tail -1; done
+          sudo cp /etc/hosts /tmp/hosts
+          for h in euc1-1 use1-1 usw1-1 aps1-1; do echo "1.1.1.1 $h.relay.n0.iroh.link" | sudo tee -a /etc/hosts; done
+          python3 ci/remote.py blok; r=$?
+          sudo cp /tmp/hosts /etc/hosts; exit $r
+        env: { AXIS_NO_UPNP: '1' }
       - run: python3 ci/remote.py
         env: { AXIS_NO_UPNP: '1' }
   release:

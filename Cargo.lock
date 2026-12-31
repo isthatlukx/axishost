@@ -287,7 +287,7 @@ dependencies = [
 
 [[package]]
 name = "axis-host"
-version = "1.0.3"
+version = "1.0.4"
 dependencies = [
  "anyhow",
  "arboard",
@@ -302,6 +302,7 @@ dependencies = [
  "igd-next",
  "include_dir",
  "iroh",
+ "iroh-dns",
  "iroh-relay",
  "n0-error",
  "n0-future",

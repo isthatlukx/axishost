@@ -1,5 +1,6 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 mod host;
+mod meet;
 mod net;
 mod public;
 mod setup;
@@ -49,6 +50,13 @@ impl App {
         std::fs::write(self.dir.join("settings.json"), serde_json::to_string_pretty(&s)?)?;
         Ok(())
     }
+    /// FiveM se necha spustit jen z Pruzkumnika nebo prohlizece, jinak hodi chybu.
+    pub fn play(&self) {
+        #[cfg(windows)]
+        let _ = std::process::Command::new(PathBuf::from(std::env::var_os("SystemRoot").unwrap_or("C:\\Windows".into())).join("explorer.exe")).arg(self.game_url()).spawn();
+        #[cfg(not(windows))]
+        let _ = open::that_detached(self.game_url());
+    }
     pub fn game_url(&self) -> String {
         let p = self.client.lock().unwrap().as_ref().map(|c| c.game_port);
         format!("fivem://connect/127.0.0.1:{}", p.unwrap_or(tunnel::GAME_PORT))
@@ -59,7 +67,7 @@ impl App {
         let Some(e) = self.endpoint.get() else { return String::new() };
         if std::env::var("AXIS_NO_RELAY").is_ok() { return "ok".into() }
         let l = e.home_relay_status().get();
-        if l.iter().any(|r| r.is_connected()) { return "ok".into() }
+        if self.turbo.ready() || l.iter().any(|r| r.is_connected()) { return "ok".into() }
         l.iter().find_map(|r| r.last_error().map(|e| format!("{e:#}"))).unwrap_or_default().chars().take(300).collect()
     }
     pub async fn shutdown(&self) {
@@ -110,6 +118,7 @@ async fn boot(events: Box<dyn Fn(&str) + Send + Sync>) -> Result<(Arc<App>, Stri
         }
     });
     tokio::spawn(update::run(app.clone()));
+    tokio::spawn(turbo::run(app.clone()));
     // po aktualizaci pokracovat tam, kde se skoncilo
     if std::env::args().any(|a| a == "--host") && setup::installed(&app.dir) && setup::has_key(&app.dir) {
         app.set_hosting();
@@ -137,7 +146,7 @@ fn main() {
             let (app, url) = boot(Box::new(move |e| { let _ = tx.send(e.into()); })).await.unwrap();
             println!("{url}");
             let mut again = false;
-            while let Some(e) = rx.recv().await { println!("event {e}"); if e == "quit" { break } if e == "update" { again = true; break } }
+            while let Some(e) = rx.recv().await { println!("event {e}"); if e == "quit" { break } if e == "play" { app.play(); } if e == "update" { again = true; break } }
             app.shutdown().await;
             let _ = update::apply(&app, again);
         });

@@ -4,13 +4,15 @@ import re
 exe = os.path.abspath('target/release/axis-host')
 identity('/tmp/h', 'host'); q, j = run(exe, '/tmp/h'); code = j['code']; q.kill(); q.wait()
 identity('/tmp/c', 'client'); p, j = run(exe, '/tmp/c'); B, T = j['url'], j['token']
-t0 = time.time(); r = {}
+blok = 'blok' in sys.argv; t0 = time.time(); r = {}
 while time.time() - t0 < 1200:
     r = js(req(B + 'hub/connect', {'code': code, 'name': 'Kamos CI'}, T, t=200))
     if 'url' in r: break
     time.sleep(5)
 ck('spojeno jen kodem', 'url' in r, r)
 if 'url' not in r: sys.exit(1)
+if blok:
+    s = js(req(B + 'hub/state', tok=T)); ck(f"bez verejnych serveru ({time.time()-t0:.0f}s od zacatku, cesta {s['link']})", req(r['url'] + 'auth/name')[0] == 200, s); print(s['link']); req(B + 'hub/quit', {}, T); p.wait(30); sys.exit(bool(fails))
 R, G = r['url'], r['gamePort']; print(r, 'cesta:', js(req(B + 'hub/state', tok=T))['link'])
 print(req(R + 'auth/request', {'name': 'Kamos CI'}))
 for _ in range(500):

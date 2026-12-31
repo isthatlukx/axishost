@@ -66,7 +66,7 @@ async fn serve(app: Arc<App>, conn: Connection) {
                 // "nejdeme naprimo, dej mi rychlejsi cestu"
                 b'R' => {
                     let mut io = io;
-                    if let Ok(u) = app.turbo.url_for(&app, id).await { let _ = tokio::io::AsyncWriteExt::write_all(&mut io, u.as_bytes()).await; }
+                    if let Ok(u) = app.turbo.url_for(&app).await { let _ = tokio::io::AsyncWriteExt::write_all(&mut io, u.as_bytes()).await; }
                     let _ = tokio::io::AsyncWriteExt::shutdown(&mut io).await;
                 }
                 _ => {}
@@ -206,8 +206,11 @@ impl Client {
     async fn get(self: &Arc<Self>) -> Result<Connection> {
         let mut g = self.conn.lock().await;
         if let Some(c) = &*g { if c.close_reason().is_none() { return Ok(c.clone()) } }
-        let c = self.dial().await?;
-        let c = self.faster(c).await;
+        if let Some(e) = self.fast.lock().await.take() { e.close().await; }
+        let c = match self.dial().await? {
+            (c, Some(e)) => { *self.fast.lock().await = Some(e); c }
+            (c, None) => self.faster(c).await,
+        };
         *g = Some(c.clone());
         let (me, rc) = (Arc::downgrade(self), c.clone());
         tokio::spawn(async move {
@@ -223,10 +226,57 @@ impl Client {
         Ok(c)
     }
     /// Zkousi to vic cestami naraz: podle zverejnene adresy i pres vsechny spojovaci servery.
-    async fn dial(&self) -> Result<Connection> {
+    async fn dial(&self) -> Result<(Connection, Option<Endpoint>)> {
         if let Ok(a) = std::env::var("AXIS_TEST_ADDR") {
-            return Ok(tokio::time::timeout(Duration::from_secs(20), self.ep.connect(EndpointAddr::from_parts(self.id, [TransportAddr::Ip(a.parse()?)]), ALPN)).await.map_err(|_| anyhow!("Hostitel neodpovídá"))??);
+            return Ok((tokio::time::timeout(Duration::from_secs(20), self.ep.connect(EndpointAddr::from_parts(self.id, [TransportAddr::Ip(a.parse()?)]), ALPN)).await.map_err(|_| anyhow!("Hostitel neodpovídá"))??, None));
         }
+        let (mut a, mut b) = (std::pin::pin!(self.dial_public()), std::pin::pin!(self.dial_backup()));
+        tokio::select! {
+            r = &mut a => match r { Ok(c) => Ok((c, None)), Err(e) => b.await.map_err(|b| anyhow!("{b:#} · {e:#}")) },
+            // verejna cesta umi prejit na prime spojeni, tak ji dat jeste chvilku
+            r = &mut b => match r {
+                Ok((c, None)) => Ok((c, None)),
+                Ok(x) => match tokio::time::timeout(Duration::from_secs(4), &mut a).await { Ok(Ok(c)) => { if let Some(e) = x.1 { e.close().await; } Ok((c, None)) } _ => Ok(x) },
+                Err(e) => a.await.map(|c| (c, None)).map_err(|a| anyhow!("{e:#} · {a:#}")),
+            },
+        }
+    }
+    /// Podle toho, co o sobe hostitel zapsal: rovnou na jeho adresu, nebo pres jeho zalozni cestu.
+    async fn dial_backup(&self) -> Result<(Connection, Option<Endpoint>)> {
+        let t0 = Instant::now();
+        let mut fast: Option<(String, Endpoint)> = None;
+        let mut last;
+        loop {
+            match crate::meet::find(&self.id).await {
+                Ok(Some(p)) => {
+                    last = "hostitel neodpovídá".to_string();
+                    if !p.relay.is_empty() && fast.as_ref().is_none_or(|f| f.0 != p.relay) {
+                        match crate::turbo::endpoint(self.ep.secret_key().clone(), &p.relay).await { Ok(e) => fast = Some((p.relay.clone(), e)), Err(e) => last = format!("{e:#}") }
+                    }
+                    let direct = async {
+                        if p.ips.is_empty() { return std::future::pending().await }
+                        match self.ep.connect(EndpointAddr::from_parts(self.id, p.ips.iter().map(|a| TransportAddr::Ip(*a))), ALPN).await { Ok(c) => c, Err(_) => std::future::pending().await }
+                    };
+                    let relay = async {
+                        // prime spojeni ma prednost
+                        tokio::time::sleep(Duration::from_millis(700)).await;
+                        let Some((u, e)) = &fast else { return std::future::pending().await };
+                        let Ok(u) = u.parse() else { return std::future::pending().await };
+                        match e.connect(EndpointAddr::from_parts(self.id, [TransportAddr::Relay(u)]), ALPN).await { Ok(c) => c, Err(_) => std::future::pending().await }
+                    };
+                    let got = tokio::time::timeout(Duration::from_secs(10), async { tokio::select! { c = direct => (c, false), c = relay => (c, true) } }).await;
+                    match got { Ok((c, true)) => return Ok((c, fast.take().map(|f| f.1))), Ok((c, false)) => { if let Some(f) = fast { f.1.close().await; } return Ok((c, None)) } Err(_) => {} }
+                }
+                Ok(None) => last = "tenhle kód teď nikdo nehostuje".to_string(),
+                Err(e) => last = format!("nejde internet: {e:#}"),
+            }
+            if t0.elapsed() > Duration::from_secs(45) { break }
+            tokio::time::sleep(Duration::from_secs(3)).await;
+        }
+        if let Some(f) = fast { f.1.close().await; }
+        bail!("{last}")
+    }
+    async fn dial_public(&self) -> Result<Connection> {
         let relays: Vec<_> = iroh::defaults::prod::default_relay_map().urls::<Vec<_>>().into_iter().map(TransportAddr::Relay).collect();
         let mut last = String::new();
         for _ in 0..3 {

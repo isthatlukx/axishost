@@ -1,26 +1,47 @@
 //! Rychla zaloha, kdyz se dve PC nespoji naprimo (mobilni internet, prisny router).
 //! Verejne relay pusti jen par desitek kB/s, proto si hostitel spusti vlastni a vystavi ho
 //! pres bezplatny Cloudflare Quick Tunnel. Data jsou porad sifrovana mezi obema PC.
-use crate::{host, tunnel, App};
+use crate::{host, meet, tunnel, App};
 use anyhow::{anyhow, bail, Context, Result};
-use iroh::{endpoint::presets, Endpoint, PublicKey, RelayMode, RelayUrl, SecretKey};
-use iroh_relay::server::{Access, AccessControl, ClientRequest, RelayConfig, Server, ServerConfig};
-use std::collections::HashSet;
-use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use iroh::{endpoint::presets, Endpoint, RelayMode, RelayUrl, SecretKey};
+use iroh_relay::server::{RelayConfig, Server, ServerConfig};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 use tokio::io::{AsyncBufReadExt, BufReader};
 
-/// pres relay smi jen hostitel a ten, kdo zna jeho kod - neni to verejna sluzba
-#[derive(Debug, Clone, Default)]
-struct Guests(Arc<Mutex<HashSet<PublicKey>>>);
-impl AccessControl for Guests {
-    async fn on_connect(&self, r: &ClientRequest) -> Access {
-        if self.0.lock().unwrap().contains(&r.endpoint_id()) { Access::Allow } else { Access::Deny { reason: None } }
+// Adresa je nahodna a zapsana jen tam, kde ji najde ten, kdo zna kod.
+struct Live { url: String, child: tokio::process::Child, _relay: Server, _ep: Endpoint }
+#[derive(Default)]
+pub struct Turbo { live: tokio::sync::Mutex<Option<Live>>, ready: AtomicBool, quit: tokio::sync::Notify }
+
+/// Drzi zalozni cestu zapnutou celou dobu hostovani a hlasi, kde hostitele najit.
+pub async fn run(app: Arc<App>) {
+    if std::env::var("AXIS_NO_RELAY").is_ok() { return }
+    let me = app.key.public();
+    let (mut said, mut said_at, mut check, mut bad, mut wait) = (meet::Place::default(), Instant::now(), Instant::now(), 0, 0u64);
+    loop {
+        tokio::time::sleep(Duration::from_secs(2 + wait)).await;
+        if !app.hosting() { continue }
+        let ips = app.endpoint.get().map(|e| e.addr().ip_addrs().copied().collect::<Vec<_>>()).unwrap_or_default();
+        let now = meet::Place { relay: app.turbo.url().await.unwrap_or_default(), ips };
+        if now != said || said_at.elapsed() > Duration::from_secs(300) {
+            let ok = meet::publish(&me, &now).await.is_ok();
+            app.turbo.ready.store(ok && !now.relay.is_empty(), Ordering::Relaxed);
+            if ok { said = now.clone(); said_at = Instant::now(); }
+        }
+        if now.relay.is_empty() {
+            wait = if app.turbo.url_for(&app).await.is_ok() { 0 } else { (wait + 5).min(30) };
+            check = Instant::now(); bad = 0;
+        } else if check.elapsed() > Duration::from_secs(45) {
+            // po uspani PC program bezi dal, ale adresa uz nemusi platit
+            check = Instant::now();
+            let up = async { reqwest::Client::builder().timeout(Duration::from_secs(10)).build()?.get(format!("{}/ping", now.relay)).send().await?.error_for_status() }.await.is_ok();
+            bad = if up { 0 } else { bad + 1 };
+            if bad >= 3 { app.turbo.drop_live().await; bad = 0; }
+        }
     }
 }
-struct Live { url: String, child: tokio::process::Child, guests: Guests, _relay: Server, _ep: Endpoint }
-#[derive(Default)]
-pub struct Turbo(tokio::sync::Mutex<Option<Live>>);
 
 fn preset(key: SecretKey, url: RelayUrl) -> iroh::endpoint::Builder {
     crate::net::setup(Endpoint::builder(presets::N0)).secret_key(key).relay_mode(RelayMode::custom([url])).clear_address_lookup().clear_ip_transports()
@@ -29,19 +50,27 @@ fn preset(key: SecretKey, url: RelayUrl) -> iroh::endpoint::Builder {
 pub async fn endpoint(key: SecretKey, url: &str) -> Result<Endpoint> { Ok(preset(key, url.parse()?).bind().await?) }
 
 impl Turbo {
-    pub async fn url_for(&self, app: &Arc<App>, guest: PublicKey) -> Result<String> {
-        let mut g = self.0.lock().await;
-        if let Some(l) = g.as_mut() {
-            if l.child.try_wait()?.is_none() { l.guests.0.lock().unwrap().insert(guest); return Ok(l.url.clone()) }
-            *g = None;
-        }
-        let l = open(app).await?;
-        l.guests.0.lock().unwrap().insert(guest);
+    pub fn ready(&self) -> bool { self.ready.load(Ordering::Relaxed) }
+    /// adresa zalozni cesty, kdyz zrovna bezi
+    async fn url(&self) -> Option<String> {
+        let mut g = self.live.lock().await;
+        let l = g.as_mut()?;
+        if matches!(l.child.try_wait(), Ok(None)) { return Some(l.url.clone()) }
+        *g = None;
+        None
+    }
+    pub async fn url_for(&self, app: &Arc<App>) -> Result<String> {
+        if let Some(u) = self.url().await { return Ok(u) }
+        let mut g = self.live.lock().await;
+        if let Some(l) = &*g { return Ok(l.url.clone()) }
+        // zavreni appky nesmi cekat, az se cesta dostavi
+        let l = tokio::select! { l = open(app) => l?, _ = self.quit.notified() => bail!("zavírá se") };
         let url = l.url.clone();
         *g = Some(l);
         Ok(url)
     }
-    pub async fn stop(&self) { if let Some(mut l) = self.0.lock().await.take() { let _ = l.child.kill().await; } }
+    pub async fn stop(&self) { self.quit.notify_one(); self.drop_live().await; }
+    async fn drop_live(&self) { self.ready.store(false, Ordering::Relaxed); if let Some(mut l) = self.live.lock().await.take() { let _ = l.child.kill().await; } }
 }
 
 async fn open(app: &Arc<App>) -> Result<Live> {
@@ -56,10 +85,7 @@ async fn open(app: &Arc<App>) -> Result<Live> {
         std::fs::rename(tmp, &exe)?;
     }
     let key = app.key.clone();
-    let guests = Guests::default();
-    guests.0.lock().unwrap().insert(key.public());
-    let mut rc = RelayConfig::new(([127, 0, 0, 1], 0));
-    rc.access = Arc::new(guests.clone());
+    let rc = RelayConfig::new(([127, 0, 0, 1], 0));
     let mut sc = ServerConfig::default();
     sc.relay = Some(rc);
     let relay = Server::spawn(sc).await.map_err(|e| anyhow!("{e}"))?;
@@ -94,5 +120,5 @@ async fn open(app: &Arc<App>) -> Result<Live> {
     let ep = preset(key, format!("http://127.0.0.1:{port}").parse()?).alpns(vec![tunnel::ALPN.to_vec()]).bind().await?;
     tokio::time::timeout(Duration::from_secs(10), ep.online()).await.context("záložní cesta")?;
     tunnel::accept(app.clone(), ep.clone());
-    Ok(Live { url, child, guests, _relay: relay, _ep: ep })
+    Ok(Live { url, child, _relay: relay, _ep: ep })
 }

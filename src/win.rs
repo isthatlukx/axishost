@@ -79,7 +79,7 @@ pub fn window(rt: tokio::runtime::Runtime) {
                 handle.spawn(async move { let c = a.client.lock().unwrap().take(); if let Some(c) = c { c.close().await; } });
                 if let Some(v) = &view { let _ = v.load_url(&home); }
             }
-            "play" => { let _ = open::that_detached(app.game_url()); }
+            "play" => app.play(),
             "quit" | "update" => {
                 win.set_visible(false);
                 // pri zavreni se pripravena aktualizace vymeni taky, jen se nic znovu neotevira
