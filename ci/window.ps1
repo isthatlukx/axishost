@@ -17,3 +17,9 @@ $j = Get-Content "$PWD\wdata\app.json" | ConvertFrom-Json
 Invoke-RestMethod "$($j.url)hub/quit" -Method Post -Body '{}' -Headers @{ 'X-Token' = $j.token }
 if (-not $p.WaitForExit(20000)) { throw 'program se nezavrel' }
 "navratovy kod $($p.ExitCode)"
+# ikona, jak ji vidi Windows a prohlizece
+$ic = [Drawing.Icon]::ExtractAssociatedIcon("$PWD\target\release\axis-host.exe").ToBitmap()
+$dk = 0; $wh = 0
+for ($x = 0; $x -lt $ic.Width; $x++) { for ($y = 0; $y -lt $ic.Height; $y++) { $c = $ic.GetPixel($x, $y); if ($c.A -gt 200) { if ($c.R -lt 40 -and $c.B -lt 40) { $dk++ } elseif ($c.R -gt 180 -and $c.G -gt 180 -and $c.B -gt 180) { $wh++ } } } }
+"ikona $($ic.Width)x$($ic.Height) tmava $dk bila $wh"
+if ($dk -lt 300 -or $wh -lt 60) { throw 'ikona neni nase logo' }
