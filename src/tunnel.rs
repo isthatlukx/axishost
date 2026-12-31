@@ -230,7 +230,8 @@ impl Client {
     async fn faster(&self, c: Connection) -> Connection {
         if let Some(e) = self.fast.lock().await.take() { e.close().await; }
         if std::env::var("AXIS_NO_RELAY").is_ok() { return c }
-        for _ in 0..25 { if direct(&c) { return c } tokio::time::sleep(Duration::from_millis(200)).await; }
+        let test = std::env::var("AXIS_TEST_BACKUP").is_ok(); // jen pro zkousku zalohy
+        for _ in 0..25 { if direct(&c) && !test { return c } tokio::time::sleep(Duration::from_millis(200)).await; }
         let go = async {
             let (mut s, mut r) = c.open_bi().await?;
             s.write_all(b"R").await?;
@@ -241,7 +242,7 @@ impl Client {
             for _ in 0..12 {
                 let to = EndpointAddr::from_parts(self.id, [TransportAddr::Relay(url.parse()?)]);
                 if let Ok(Ok(n)) = tokio::time::timeout(Duration::from_secs(5), e.connect(to, ALPN)).await { return anyhow::Ok((e, n)) }
-                if direct(&c) { bail!("uz jede naprimo") }
+                if direct(&c) && !test { bail!("uz jede naprimo") }
                 tokio::time::sleep(Duration::from_secs(1)).await;
             }
             bail!("zaloha neodpovida")

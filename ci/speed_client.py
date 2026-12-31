@@ -18,3 +18,4 @@ for n in [10_000,100_000,500_000,1_000_000,3_000_000,10_000_000]:
     print(n,s,f'nahoru {n/(t1-t)/1e3:.0f} kB/s, dolu {n/(time.time()-t1)/1e3:.0f} kB/s',g,js(req(B+'hub/state',tok=T))['link'],flush=True)
     if s!=200: break
 req(R+'api/upload?p=done.txt',raw=b'x',tok=K,t=60)
+print('konec', js(req(B+'hub/state',tok=T))['link'])
