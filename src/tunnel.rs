@@ -26,7 +26,7 @@ fn loop_ip(id: &PublicKey, net: u8) -> Ipv4Addr {
 }
 
 pub async fn start(app: Arc<App>, key: SecretKey) -> Result<Endpoint> {
-    let mut b = Endpoint::builder(presets::N0).secret_key(key).alpns(vec![ALPN.to_vec()]);
+    let mut b = crate::net::setup(Endpoint::builder(presets::N0)).secret_key(key).alpns(vec![ALPN.to_vec()]);
     if std::env::var("AXIS_NO_RELAY").is_ok() { b = b.relay_mode(RelayMode::Disabled).clear_address_lookup(); }
     if let Ok(a) = std::env::var("AXIS_BIND") { b = b.bind_addr(a.parse::<SocketAddr>()?)?; }
     let ep = b.bind().await?;
@@ -206,11 +206,7 @@ impl Client {
     async fn get(self: &Arc<Self>) -> Result<Connection> {
         let mut g = self.conn.lock().await;
         if let Some(c) = &*g { if c.close_reason().is_none() { return Ok(c.clone()) } }
-        let mut addr = EndpointAddr::new(self.id);
-        if let Ok(a) = std::env::var("AXIS_TEST_ADDR") { addr = EndpointAddr::from_parts(self.id, [TransportAddr::Ip(a.parse()?)]); }
-        let c = tokio::time::timeout(Duration::from_secs(20), self.ep.connect(addr, ALPN)).await
-            .map_err(|_| anyhow!("Hostitel neodpovídá. Má zapnutý Axis Host a dal Hostovat server?"))?
-            .map_err(|_| anyhow!("Hostitele se nepovedlo najít. Má zapnutý Axis Host a dal Hostovat server?"))?;
+        let c = self.dial().await?;
         let c = self.faster(c).await;
         *g = Some(c.clone());
         let (me, rc) = (Arc::downgrade(self), c.clone());
@@ -225,6 +221,22 @@ impl Client {
             }
         });
         Ok(c)
+    }
+    /// Zkousi to vic cestami naraz: podle zverejnene adresy i pres vsechny spojovaci servery.
+    async fn dial(&self) -> Result<Connection> {
+        if let Ok(a) = std::env::var("AXIS_TEST_ADDR") {
+            return Ok(tokio::time::timeout(Duration::from_secs(20), self.ep.connect(EndpointAddr::from_parts(self.id, [TransportAddr::Ip(a.parse()?)]), ALPN)).await.map_err(|_| anyhow!("Hostitel neodpovídá"))??);
+        }
+        let relays: Vec<_> = iroh::defaults::prod::default_relay_map().urls::<Vec<_>>().into_iter().map(TransportAddr::Relay).collect();
+        let mut last = String::new();
+        for _ in 0..3 {
+            let ways = [EndpointAddr::new(self.id), EndpointAddr::from_parts(self.id, relays.clone())].map(|a| Box::pin(async {
+                match tokio::time::timeout(Duration::from_secs(14), self.ep.connect(a, ALPN)).await { Ok(Ok(c)) => Ok(c), Ok(Err(e)) => Err(format!("{e:#}")), Err(_) => Err("bez odpovědi".to_string()) }
+            }));
+            match futures_util::future::select_ok(ways).await { Ok((c, _)) => return Ok(c), Err(e) => last = e }
+            tokio::time::sleep(Duration::from_secs(1)).await;
+        }
+        bail!("{last}")
     }
     /// Par vterin zkousi prime spojeni. Kdyz nevyjde, vezme rychlou zalohu od hostitele.
     async fn faster(&self, c: Connection) -> Connection {

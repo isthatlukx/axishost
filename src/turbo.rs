@@ -23,7 +23,7 @@ struct Live { url: String, child: tokio::process::Child, guests: Guests, _relay:
 pub struct Turbo(tokio::sync::Mutex<Option<Live>>);
 
 fn preset(key: SecretKey, url: RelayUrl) -> iroh::endpoint::Builder {
-    Endpoint::builder(presets::N0).secret_key(key).relay_mode(RelayMode::custom([url])).clear_address_lookup().clear_ip_transports()
+    crate::net::setup(Endpoint::builder(presets::N0)).secret_key(key).relay_mode(RelayMode::custom([url])).clear_address_lookup().clear_ip_transports()
 }
 /// spojeni ze strany kamarada
 pub async fn endpoint(key: SecretKey, url: &str) -> Result<Endpoint> { Ok(preset(key, url.parse()?).bind().await?) }

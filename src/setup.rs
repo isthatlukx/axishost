@@ -50,7 +50,7 @@ pub fn start(app: Arc<App>) {
         let r = run(&app).await;
         let mut s = app.setup.lock().unwrap();
         s.running = false;
-        match r { Ok(()) => { s.done = true; s.pct = 100; s.step = "Hotovo".into(); } Err(e) => s.error = format!("{e:#}") }
+        match r { Ok(()) => { s.done = true; s.pct = 100; s.step = "Hotovo".into(); } Err(e) => { let t = format!("{e:#}"); s.error = if t.contains("error sending request") || t.contains("dns error") { "Nejde se připojit k internetu. Zkontroluj připojení, VPN nebo antivirus a zkus to znovu.".into() } else { t } } }
     });
 }
 

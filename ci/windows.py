@@ -4,7 +4,7 @@ import threading, http.server, glob
 exe, d = os.path.abspath('target/release/axis-host.exe'), os.path.abspath('data')
 identity(d, 'host')
 p, j = run(exe, d); B, T = j['url'], j['token']
-req(B + 'hub/host', {}, T); t0 = time.time(); last = ''
+req(B + 'hub/install', {}, T); t0 = time.time(); last = ''
 while time.time() - t0 < 900:
     s = js(req(B + 'hub/state', tok=T)); x = s['setup']
     if x['step'] != last: last = x['step']; print(f"{time.time()-t0:5.0f}s {x['pct']:3}% {last}", flush=True)
@@ -47,4 +47,30 @@ time.sleep(3); req(B + 'hub/quit', {}, T)
 try: p.wait(60)
 except Exception: pass
 ck('cisty konec', p.poll() == 0); o = subprocess.run('tasklist', capture_output=True, text=True).stdout.lower(); ck('nic nezustalo viset', 'mariadbd' not in o and 'fxserver' not in o)
+# aktualizace: appka se sama vymeni, znovu zapne a data zustanou
+import hashlib, shutil
+new = open(exe, 'rb').read() + b'nova'; u2 = os.path.abspath('upd'); os.makedirs(u2, exist_ok=True); app2 = u2 + '/AxisHost.exe'; shutil.copy(exe, app2)
+class V(http.server.BaseHTTPRequestHandler):
+    def do_GET(s):
+        b = new if s.path == '/f' else json.dumps({'tag_name': 'v99.0.0', 'assets': [{'name': 'AxisHost.exe', 'state': 'uploaded', 'digest': 'sha256:' + hashlib.sha256(new).hexdigest(), 'browser_download_url': 'http://127.0.0.1:40888/f'}]}).encode()
+        s.send_response(200); s.send_header('Content-Length', str(len(b))); s.end_headers(); s.wfile.write(b)
+    def log_message(*a): pass
+v = http.server.ThreadingHTTPServer(('127.0.0.1', 40888), V); threading.Thread(target=v.serve_forever, daemon=True).start()
+os.environ['AXIS_UPDATE_URL'] = 'http://127.0.0.1:40888/api'
+p, j = run(app2, d); B, T = j['url'], j['token']; req(B + 'hub/host', {}, T)
+for _ in range(60):
+    if js(req(B + 'hub/state', tok=T))['update']: break
+    time.sleep(.5)
+req(B + 'hub/update', {}, T); j2 = j
+for _ in range(120):
+    time.sleep(.5)
+    try: j2 = json.load(open(d + '/app.json'))
+    except Exception: continue
+    if j2['token'] != T: break
+ck('aktualizace se sama nahrala', j2['token'] != T and open(app2, 'rb').read() == new)
+B, T = j2['url'], j2['token']; time.sleep(3); s = js(req(B + 'hub/state', tok=T)); ck('po aktualizaci hostuje dal', s['hosting'] and s['installed'], s)
+r = js(req(B + 'api/db/table?t=t', tok=T)); ck('databaze po aktualizaci', r.get('rows') == [['1', 'Příliš']], r)
+r = js(req(B + 'api/db/import', raw='CREATE DATABASE x;\nUSE x;\nCREATE TABLE imp (id INT PRIMARY KEY, n TEXT);\nINSERT INTO imp VALUES (1,\'žluťoučký\');'.encode(), tok=T)); print(r)
+r = js(req(B + 'api/db/table?t=imp', tok=T)); ck('nahrani sql', r.get('rows') == [['1', 'žluťoučký']], r)
+req(B + 'hub/quit', {}, T); time.sleep(12)
 print('FAILS', fails); sys.exit(bool(fails))

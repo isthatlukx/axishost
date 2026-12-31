@@ -41,14 +41,17 @@ pub fn router(app: Arc<App>) -> Router {
         .route("/api/file", get(file_get).post(|State(a): A, B(b): B| async move { a.host.save_file(s(&b["p"]), s(&b["text"]))?; msg("Uloženo") }))
         .route("/api/raw", get(raw)).route("/api/upload", post(upload)).route("/api/fs", post(|State(a): A, B(b): B| async move { msg(a.host.fs_action(&b)?) }))
         .route("/api/db", get(|State(a): A| async move { ok(a.host.tables().await?) })).route("/api/db/table", get(|State(a): A, Query(q): Q| async move { ok(a.host.table(arg(&q, "t"), arg(&q, "page").parse().unwrap_or(0)).await?) }))
-        .route("/api/db/backup", post(|State(a): A| async move { msg(a.host.backup().await?) })).route("/api/db/cell", post(|State(a): A, B(b): B| async move { a.host.set_cell(&b).await?; msg("Uloženo") })).route("/api/db/sql", post(|State(a): A, B(b): B| async move { ok(a.host.sql(s(&b["sql"])).await?) }))
+        .route("/api/db/backup", post(|State(a): A| async move { msg(a.host.backup().await?) })).route("/api/db/row", post(|State(a): A, B(b): B| async move { msg(a.host.row(&b).await?) })).route("/api/db/import", post(db_import))
+        .route("/api/db/export", get(|State(a): A| async move { send_file(a.host.export().await?).await }))
+        .route("/api/db/cell", post(|State(a): A, B(b): B| async move { a.host.set_cell(&b).await?; msg("Uloženo") })).route("/api/db/sql", post(|State(a): A, B(b): B| async move { ok(a.host.sql(s(&b["sql"])).await?) }))
         .route("/api/access", get(access).post(|State(a): A, B(b): B| async move { msg(a.host.save_access(&b)?) }))
         .route("/api/join", post(|State(a): A, B(b): B| async move { msg(a.host.answer_join(s(&b["id"]), match s(&b["role"]) { "admin" => "admin", "allow" => "allow", _ => "no" })?) }))
         .route("/api/open", post(open_dir)).route("/api/requests", post(requests)).route("/api/devices/delete", post(device_delete))
         .layer(from_fn_with_state(app.clone(), need_panel));
     let hub = Router::new()
-        .route("/hub/state", get(hub_state)).route("/hub/host", post(hub_host)).route("/hub/key", post(hub_key)).route("/hub/clip", post(hub_clip))
+        .route("/hub/state", get(hub_state)).route("/hub/host", post(hub_host)).route("/hub/install", post(hub_install)).route("/hub/key", post(hub_key)).route("/hub/clip", post(hub_clip))
         .route("/hub/connect", post(hub_connect)).route("/hub/forget", post(hub_forget)).route("/hub/open", post(hub_open))
+        .route("/hub/update", post(|State(a): A| async move { if a.update.lock().unwrap().version.is_empty() { return bail_msg("Žádná novější verze") } a.event("update"); msg("Aktualizuju") }))
         .route("/hub/focus", post(|State(a): A| async move { a.event("focus"); msg("ok") })).route("/hub/quit", post(|State(a): A| async move { a.event("quit"); msg("Zavírám") }))
         .layer(from_fn_with_state(app.clone(), need_local));
     Router::new()
@@ -105,6 +108,7 @@ async fn panel(State(a): A, Extension(p): Extension<Peer>) -> Response {
 // ---- panel ----
 async fn state(State(a): A, Extension(p): Extension<Peer>, Extension(l): Extension<Link>, Query(q): Q) -> R {
     let mut v = a.host.state(arg(&q, "since").parse().unwrap_or(0), p == Peer::Local);
+    if p == Peer::Local { v["update"] = crate::update::json(&a); v["net"] = json!(a.net()); }
     if let Some(c) = &l.0 { v["link"] = json!(if tunnel::direct(c) { "primo" } else { "zaloha" }); }
     ok(v)
 }
@@ -137,8 +141,22 @@ async fn file_get(State(a): A, Query(q): Q) -> R {
     if std::fs::metadata(&f)?.len() > 1 << 20 { return bail_msg("Soubor je moc velký na úpravu") }
     ok(json!({ "text": String::from_utf8_lossy(&std::fs::read(f)?) }))
 }
-async fn raw(State(a): A, Query(q): Q) -> R {
-    let f = tokio::fs::File::open(a.host.safe(arg(&q, "p"))?).await?;
+async fn raw(State(a): A, Query(q): Q) -> R { send_file(a.host.safe(arg(&q, "p"))?).await }
+async fn db_import(State(a): A, r: Req) -> R {
+    let tmp = a.host.upload_tmp()?;
+    let run = async {
+        let mut f = tokio::io::BufWriter::with_capacity(1 << 20, tokio::fs::File::create(&tmp).await?);
+        let mut st = r.into_body().into_data_stream();
+        while let Some(b) = st.next().await { f.write_all(&b.map_err(|_| anyhow!("Přenos se přerušil"))?).await?; }
+        f.flush().await?; drop(f);
+        a.host.import(&tmp).await
+    };
+    let out = run.await;
+    let _ = tokio::fs::remove_file(&tmp).await;
+    msg(out?)
+}
+async fn send_file(p: std::path::PathBuf) -> R {
+    let f = tokio::fs::File::open(p).await?;
     let len = f.metadata().await?.len();
     let st = futures_util::stream::try_unfold(f, |mut f| async move {
         use tokio::io::AsyncReadExt;
@@ -236,15 +254,10 @@ async fn hub_state(State(a): A) -> R {
     let c = a.client.lock().unwrap().clone();
     let link = match c { Some(c) => c.how().await, None => "" };
     ok(json!({ "hosting": a.hosting(), "running": a.host.is_running(), "ready": setup::installed(&a.dir) && setup::has_key(&a.dir), "installed": setup::installed(&a.dir), "hasKey": setup::has_key(&a.dir), "setup": a.setup.lock().unwrap().json(),
-        "link": link, "hosts": a.hosts(), "name": a.my_name(), "update": *a.update.lock().unwrap() }))
+        "link": link, "hosts": a.hosts(), "name": a.my_name(), "update": crate::update::json(&a), "net": a.net() }))
 }
-async fn hub_host(State(a): A) -> R {
-    a.set_hosting();
-    if setup::installed(&a.dir) {
-        if setup::has_key(&a.dir) && !a.host.is_running() { let h = a.host.clone(); tokio::spawn(async move { let _ = h.start().await; }); }
-    } else { a.setup.lock().unwrap().error.clear(); setup::start(a.clone()); }
-    msg("ok")
-}
+async fn hub_host(State(a): A) -> R { a.set_hosting(); msg("ok") }
+async fn hub_install(State(a): A) -> R { a.set_hosting(); a.setup.lock().unwrap().error.clear(); setup::start(a.clone()); msg("Stahuju") }
 async fn hub_key(State(a): A, B(b): B) -> R { setup::save_key(&a.dir, s(&b["key"]))?; msg("Klíč uložený") }
 /// Klic se ze schranky vezme jen kdyz je na rade a vypada jako cfxk_...
 async fn hub_clip(State(a): A) -> R {
@@ -258,7 +271,14 @@ async fn hub_connect(State(a): A, B(b): B) -> R {
     let old = a.client.lock().unwrap().take();
     if let Some(c) = old { c.close().await; }
     let ep = a.endpoint.get().cloned().ok_or_else(|| anyhow!("Síť ještě nenaběhla, zkus to za chvilku"))?;
-    let c = tunnel::Client::connect(ep, id).await?;
+    let c = match tunnel::Client::connect(ep, id).await {
+        Ok(c) => c,
+        Err(e) => {
+            let (e, me) = (format!("{e:#}"), a.net());
+            let why = if e.contains("vlastní kód") { return bail_msg(&e) } else if me != "ok" { "Tvůj počítač se nedostane ke spojovacímu serveru. Vypni na chvíli VPN nebo antivirus a zkus to znovu." } else { "Kámoš teď není dostupný. Má otevřený Axis Host a dal Hostovat server? U tlačítka Kód pro kámoše mu musí svítit zelená." };
+            return Err(Fail(StatusCode::BAD_REQUEST, format!("{why}\n\nPodrobnosti: {}", if me != "ok" && !me.is_empty() { me } else { e })));
+        }
+    };
     let http = reqwest::Client::builder().no_proxy().timeout(std::time::Duration::from_secs(10)).build()?;
     let title = match http.get(format!("{}auth/name", c.url)).send().await { Ok(r) => r.json::<Value>().await.ok().map(|v| s(&v["name"]).chars().take(28).collect::<String>()).unwrap_or_default(), Err(_) => String::new() };
     a.remember(&tunnel::code_of(&id), &title, s(&b["name"]))?;

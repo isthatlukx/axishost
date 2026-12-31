@@ -19,13 +19,20 @@
   .btn { width: 100%; padding: 13px; border: 0; border-radius: 12px; background: #ededed; color: #101010; font: 600 14px "Segoe UI", sans-serif; cursor: pointer; transition: .15s; } .btn:hover { background: #fff; } .btn:disabled { opacity: .5; cursor: default; }
   .btn.green { background: #34d399; color: #05250f; } .btn.line { background: none; border: 1px solid #2e2e2e; color: #ededed; } .btn.line:hover { border-color: #34d399; }
   .back { display: inline-block; margin-top: 18px; background: none; border: 0; color: #8f8f8f; cursor: pointer; font: inherit; font-size: 13px; } .back:hover { color: #fff; }
-  .err { color: #f87171; font-size: 12.5px; line-height: 1.5; margin: 10px 2px 0; user-select: text; } .err:empty { display: none; }
+  .err { white-space: pre-line; overflow-wrap: anywhere; color: #f87171; font-size: 12.5px; line-height: 1.5; margin: 10px 2px 0; user-select: text; } .err:empty { display: none; }
   .hosts { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
   .hosts div { display: flex; border: 1px solid #262626; border-radius: 12px; overflow: hidden; } .hosts div:hover { border-color: #34d399; }
   .hosts button { background: none; border: 0; color: #ededed; font: inherit; cursor: pointer; padding: 12px 15px; } .hosts button:first-child { flex: 1; text-align: left; display: flex; justify-content: space-between; align-items: center; } .hosts b { font-weight: 600; } .hosts small { color: #6f6f6f; font-size: 11.5px; } .hosts button:last-child { color: #777; } .hosts button:last-child:hover { color: #f87171; }
   .bar { height: 6px; border-radius: 6px; background: #242424; overflow: hidden; margin: 12px 0 0; } .bar i { display: block; height: 100%; width: 0; background: #34d399; border-radius: 6px; transition: width .4s; }
   .row { display: flex; justify-content: space-between; font-size: 13px; color: #b9b9b9; }
   .key { margin-top: 22px; padding-top: 22px; border-top: 1px solid #242424; } .key p { color: #8f8f8f; font-size: 12.5px; line-height: 1.6; margin-bottom: 14px; } .key b { color: #ededed; } .key .btn { margin-top: 10px; } .key input { margin-top: 10px; }
+  .key ol { margin: 0 0 16px; padding-left: 20px; font-size: 13px; line-height: 1.9; color: #b9b9b9; } .btn small { display: block; font-weight: 400; font-size: 11.5px; opacity: .7; margin-top: 2px; }
+  .steps { width: 560px; max-width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; text-align: left; }
+  .step { display: flex; align-items: flex-start; gap: 16px; padding: 20px; border: 1px solid #232323; border-radius: 18px; background: #121212; opacity: .55; transition: .25s; } .step.now, .step.ok { opacity: 1; } .step.now { border-color: #2e2e2e; }
+  .step > i { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 600; font-size: 14px; background: #242424; color: #b9b9b9; } .step.now > i { background: #ededed; color: #101010; } .step.ok > i { background: #34d39922; color: #34d399; font-size: 0; } .step.ok > i::before { content: '✓'; font-size: 16px; }
+  .step > div { flex: 1; min-width: 0; } .step b { display: block; font-size: 15px; font-weight: 600; margin-top: 1px; } .step span { display: block; color: #8f8f8f; font-size: 13px; line-height: 1.5; margin-top: 3px; } .step.ok span { color: #34d399; }
+  .btn.sm { width: auto; padding: 10px 20px; flex: none; align-self: center; } .kbox { margin-top: 14px; } .krow { display: flex; gap: 8px; margin-top: 10px; } .krow input { min-width: 0; padding: 11px 14px; } .kbox .btn.line { padding: 11px; }
+  .updating { position: fixed; inset: 0; z-index: 9; display: grid; place-content: center; justify-items: center; gap: 16px; background: #0b0b0b; font-size: 17px; } .updating img { width: 84px; border-radius: 22px; animation: pulse 1s infinite alternate; } @keyframes pulse { to { opacity: .45; } }
   .done { color: #34d399; }
   #win { position: fixed; top: 10px; right: 12px; display: flex; gap: 2px; } #win button { width: 36px; height: 32px; background: none; border: 0; border-radius: 9px; color: #8f8f8f; cursor: pointer; display: grid; place-items: center; } #win button:hover { background: #242424; color: #fff; } #win button:last-child:hover { background: #f87171; color: #1c0606; }
   #win svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; }
@@ -36,7 +43,7 @@
   <img class="logo" src="logo.png" alt=""><h1>AXIS HOST</h1><p class="sub" id="sub">Co chceš dělat?</p>
 
   <div class="view pick" id="vPick">
-    <button class="big" id="bHost"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.500h.01M7 16.500h.01"/></svg><b>Hostovat server</b><span id="hostText">Server poběží na tomhle PC. Všechno se nastaví samo.</span></button>
+    <button class="big" id="bHost"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.500h.01M7 16.500h.01"/></svg><b>Hostovat server</b><span id="hostText">Server poběží na tomhle PC. Provedu tě krok za krokem.</span></button>
     <button class="big" id="bJoin"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.500.5l3-3a5 5 0 0 0-7-7L12 5"/><path d="M14 11a5 5 0 0 0-7.500-.5l-3 3a5 5 0 0 0 7 7L12 19"/></svg><b>Připojit se k hostingu</b><span>Spravuj server, který běží u kámoše. Stačí jeho kód.</span></button>
   </div>
 
@@ -51,15 +58,11 @@
   </form>
 
   <div class="view" id="vSetup" hidden>
-    <div class="box">
-      <div class="row"><span id="sText">Začínám</span><span id="sPct"></span></div><div class="bar"><i id="sBar"></i></div><p class="err" id="sErr"></p>
-      <button class="btn line" id="again" style="margin-top:14px" hidden>Zkusit znovu</button>
-      <div class="key" id="kBox">
-        <p><b>Licenční klíč od FiveM</b><br>Bez něj FiveM server nespustí. Je zdarma: přihlas se, vytvoř klíč, <b>zkopíruj ho</b> a vlož sem.</p>
-        <button class="btn green" id="kOpen">Získat klíč zdarma</button>
-        <input id="key" placeholder="Sem vlož klíč: cfxk_…" autocomplete="off" spellcheck="false"><button class="btn" id="kSave" disabled>Uložit klíč a spustit server</button><p class="err" id="kErr" style="margin-bottom:0"></p>
-      </div>
-      <p class="row done" id="kDone" style="margin-top:16px" hidden>✓ Klíč je uložený, server se zapne sám, až se vše stáhne</p>
+    <div class="steps">
+      <div class="step" id="st1"><i>1</i><div><b>Stáhnout server</b><span id="t1">FiveM server, databáze a základ. Zabere to pár minut.</span><div class="bar" id="b1" hidden><i id="sBar"></i></div><p class="err" id="sErr"></p></div><button class="btn sm" id="get">Stáhnout</button></div>
+      <div class="step" id="st2"><i>2</i><div><b>Licenční klíč od FiveM</b><span id="t2">Zdarma, dává se jen jednou. Přihlas se, klikni na Generate Key a zkopíruj ho.</span>
+        <div class="kbox" id="kBox"><button class="btn line" id="kOpen">Otevřít portal.cfx.re ↗</button><div class="krow"><input id="key" placeholder="Vlož klíč: cfxk_…" autocomplete="off" spellcheck="false"><button class="btn sm" id="kSave" disabled>Uložit</button></div><p class="err" id="kErr"></p></div></div></div>
+      <div class="step" id="st3"><i>3</i><div><b>Zapnout server</b><span>Otevře se panel a jedeš.</span></div><button class="btn green sm" id="run" disabled>Zapnout</button></div>
     </div>
     <button class="back" data-back>← Zpět</button>
   </div>
@@ -74,28 +77,26 @@ let S = {}, setup = false;
 function view(v, sub) { for (const x of ['vPick', 'vJoin', 'vSetup']) $(x).hidden = x !== v; $('sub').textContent = sub; setup = v === 'vSetup'; }
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => view('vPick', 'Co chceš dělat?'));
 
-$('bHost').onclick = async () => { await post('/hub/host'); S = await get(); if (S.ready) return location.href = '/panel'; view('vSetup', 'Chystám server. Tohle je jen poprvé.'); drawSetup(); };
-$('again').onclick = async () => { $('again').hidden = true; await post('/hub/host'); };
+$('bHost').onclick = async () => { await post('/hub/host'); S = await get(); if (S.ready) return location.href = '/panel'; view('vSetup', 'Tři kroky a běží ti server'); drawSetup(); };
+$('get').onclick = async () => { $('get').disabled = true; await post('/hub/install'); tick(); };
 $('kOpen').onclick = () => post('/hub/open', { what: 'key' });
-async function saveKey(k) { const r = await post('/hub/key', { key: k }); $('kErr').textContent = r.ok ? '' : r.msg; if (r.ok) tick(); }
-// nic se neulozi samo, teprve tlacitkem
 const keyReady = () => { $('kSave').disabled = !/^cfxk_[\w-]{12,}_\w{4,}$/.test($('key').value.trim()); $('kErr').textContent = ''; };
 $('key').oninput = keyReady;
-$('kSave').onclick = () => saveKey($('key').value.trim());
 $('key').onkeydown = e => { if (e.key === 'Enter' && !$('kSave').disabled) $('kSave').click(); };
+$('kSave').onclick = async () => { const r = await post('/hub/key', { key: $('key').value.trim() }); $('kErr').textContent = r.ok ? '' : r.msg; tick(); };
+$('run').onclick = async () => { $('run').disabled = true; $('run').textContent = 'Zapínám…'; await post('/api/power', { action: 'start' }); location.href = '/panel'; };
 async function clip() { if (setup && !S.hasKey) { const r = await post('/hub/clip'); if (r.key && !$('key').value) { $('key').value = r.key; keyReady(); } } }
 addEventListener('focus', clip);
 function drawSetup() {
-  const s = S.setup || {};
-  $('sText').textContent = S.installed ? 'Server je připravený' : s.error ? 'Nepovedlo se to' : s.step || 'Začínám'; $('sPct').textContent = S.installed ? '' : (s.pct || 0) + ' %';
-  $('sBar').style.width = (S.installed ? 100 : s.pct || 0) + '%'; $('sErr').textContent = s.error || ''; $('again').hidden = !s.error;
-  $('kBox').hidden = S.hasKey; $('kDone').hidden = !S.hasKey;
+  const s = S.setup || {}, busy = s.running;
+  $('st1').className = 'step' + (S.installed ? ' ok' : ' now'); $('st2').className = 'step' + (S.hasKey ? ' ok' : ' now'); $('st3').className = 'step' + (S.ready ? ' now' : '');
+  $('get').hidden = S.installed || busy; $('get').disabled = false; $('get').textContent = s.error ? 'Zkusit znovu' : 'Stáhnout';
+  $('b1').hidden = !busy; $('sBar').style.width = (s.pct || 0) + '%'; $('sErr').textContent = busy ? '' : s.error || '';
+  $('t1').textContent = S.installed ? 'Staženo a připraveno' : busy ? s.step + ' · ' + s.pct + ' %' : 'FiveM server, databáze a základ. Zabere to pár minut.';
+  $('kBox').hidden = S.hasKey; $('t2').textContent = S.hasKey ? 'Klíč je uložený' : 'Zdarma, dává se jen jednou. Přihlas se, klikni na Generate Key a zkopíruj ho.';
+  if ($('run').textContent !== 'Zapínám…') $('run').disabled = !S.ready;
 }
-async function tick() {
-  if (!setup) return;
-  S = await get().catch(() => S); drawSetup();
-  if (S.ready) { setup = false; await post('/hub/host'); location.href = '/panel'; }
-}
+async function tick() { if (!setup) return; S = await get().catch(() => S); drawSetup(); }
 setInterval(tick, 700);
 
 $('bJoin').onclick = () => { view('vJoin', 'Připojení k hostingu'); drawHosts(); (S.hosts || []).length || $('code').focus(); };
@@ -120,13 +121,23 @@ async function join() {
   $('go').disabled = false; $('go').textContent = 'Připojit'; $('jErr').textContent = (r.msg || '').replace(/^Chyba: /, '');
 }
 $('vJoin').onsubmit = e => { e.preventDefault(); join(); };
-$('updGo').onclick = () => post('/hub/open', { what: 'update' });
-async function first() {
-  S = await get().catch(() => ({})); $('name').value = $('name').value || S.name || '';
-  if (S.running) $('hostText').textContent = 'Server běží. Otevřít panel.';
-  if (S.update) { $('upd').hidden = false; $('updGo').textContent = 'Stáhnout novou verzi ' + S.update; }
+function update() {
+  if (document.querySelector('.updating')) return;
+  const d = document.createElement('div'), i = document.createElement('img'); d.className = 'updating'; i.src = 'logo.png'; d.append(i, 'Aktualizuju na ' + S.update + '…'); document.body.append(d);
+  setTimeout(() => post('/hub/update'), 900);
 }
-first(); setTimeout(first, 6000);
+$('updGo').onclick = update;
+let named = false;
+async function first() {
+  S = await get().catch(() => ({})); if (!named) { $('name').value = S.name || ''; named = true; }
+  if (S.running) $('hostText').textContent = 'Server běží. Otevřít panel.';
+  if (S.update) {
+    $('upd').hidden = false; $('updGo').textContent = 'Aktualizovat na ' + S.update;
+    // na uvodni obrazovce nikoho nerusi, tak rovnou
+    if (!$('vPick').hidden && !S.hosting) update();
+  }
+}
+first(); setInterval(() => { if (!setup) first(); }, 5000);
 if (location.hash === '#key') { history.replaceState(null, '', '/'); $('bHost').click(); $('kErr').textContent = 'Tenhle klíč FiveM nezná. Zkopíruj ho znovu celý.'; }
 </script>
 </body></html>

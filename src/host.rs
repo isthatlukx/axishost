@@ -100,6 +100,64 @@ impl Host {
         for p in old.iter().rev().skip(10) { let _ = std::fs::remove_file(p); }
         Ok(format!("Záloha hotová ({name})"))
     }
+    /// Nahraje cely .sql soubor (export z HeidiSQL, phpMyAdminu, mysqldumpu). Pred tim udela zalohu.
+    pub async fn import(&self, file: &Path) -> Result<String> {
+        self.backup().await?;
+        // exporty si casto prepinaji databazi (USE `es_extended`), tady vse patri do te nasi
+        let clean = file.with_extension("clean");
+        let (src, dst) = (file.to_path_buf(), clean.clone());
+        tokio::task::spawn_blocking(move || -> Result<()> {
+            use std::io::{BufRead, Write};
+            let mut r = std::io::BufReader::with_capacity(1 << 20, std::fs::File::open(src)?);
+            let mut w = std::io::BufWriter::with_capacity(1 << 20, std::fs::File::create(dst)?);
+            let (mut b, mut first) = (vec![], true);
+            w.write_all(b"SET FOREIGN_KEY_CHECKS=0;\n")?;
+            while r.read_until(b'\n', &mut b)? > 0 {
+                let line: &[u8] = if first { b.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&b) } else { &b };
+                first = false;
+                let head = String::from_utf8_lossy(&line[..line.len().min(120)]).trim_start().to_uppercase();
+                let skip = head.starts_with("USE ") || head.starts_with("USE`") || head.starts_with("CREATE DATABASE") || head.starts_with("DROP DATABASE") || head.starts_with("CREATE SCHEMA") || (head.starts_with("/*!") && head.contains(" DATABASE"));
+                if !skip { w.write_all(line)?; }
+                b.clear();
+            }
+            w.write_all(b"\n;SET FOREIGN_KEY_CHECKS=1;\n")?;
+            w.flush()?;
+            Ok(())
+        }).await??;
+        let run = async {
+            let o = command(&self.db_bin("mariadb")).args(["--no-defaults", "-h127.0.0.1", &format!("-P{DB_PORT}"), "-uroot", "--force", "--max-allowed-packet=64M", "--default-character-set=utf8mb4", "axis"])
+                .stdin(std::fs::File::open(&clean)?).stdout(Stdio::null()).stderr(Stdio::piped()).kill_on_drop(true).output();
+            Ok::<_, anyhow::Error>(tokio::time::timeout(Duration::from_secs(1800), o).await.map_err(|_| anyhow!("Trvá to moc dlouho"))??)
+        }.await;
+        let _ = std::fs::remove_file(&clean);
+        let err = String::from_utf8_lossy(&run?.stderr).into_owned();
+        // prazdny posledni prikaz neni chyba
+        let bad: Vec<&str> = err.lines().filter(|l| l.contains("ERROR") && !l.contains("ERROR 1065")).collect();
+        Ok(if bad.is_empty() { "Databáze nahraná".into() } else { format!("Nahráno, ale {} příkazů neprošlo. První: {}", bad.len(), bad[0].trim()) })
+    }
+    pub async fn export(&self) -> Result<PathBuf> {
+        self.backup().await?;
+        std::fs::read_dir(self.dir.join("backups"))?.flatten().map(|e| e.path()).filter(|p| name_of(p).starts_with("databaze-")).max().ok_or_else(|| anyhow!("Záloha se nepovedla"))
+    }
+    pub async fn row(&self, b: &Value) -> Result<String> {
+        let t = sql_name(s(&b["table"]))?;
+        let pairs = |v: &Value| v.as_object().into_iter().flatten().map(|(k, v)| Ok((sql_name(k)?, sql_value(v)))).collect::<Result<Vec<_>>>();
+        match s(&b["action"]) {
+            "add" => {
+                let p = pairs(&b["values"])?;
+                self.sql(&format!("INSERT INTO {t} ({}) VALUES ({})", p.iter().map(|x| x.0.as_str()).collect::<Vec<_>>().join(", "), p.iter().map(|x| x.1.as_str()).collect::<Vec<_>>().join(", "))).await?;
+                Ok("Řádek přidaný".into())
+            }
+            "delete" => {
+                let p = pairs(&b["key"])?;
+                if p.is_empty() { bail!("Tabulka nemá primární klíč, použij SQL") }
+                self.sql(&format!("DELETE FROM {t} WHERE {} LIMIT 1", p.iter().map(|x| format!("{} = {}", x.0, x.1)).collect::<Vec<_>>().join(" AND "))).await?;
+                Ok("Řádek smazaný".into())
+            }
+            "drop" => { self.backup().await?; self.sql(&format!("SET FOREIGN_KEY_CHECKS=0; DROP TABLE {t}")).await?; Ok("Tabulka smazaná, záloha je uložená".into()) }
+            _ => bail!("Neznámá akce"),
+        }
+    }
     async fn sql_raw(&self, sql: &str, db: &str, force: bool) -> Result<String> {
         let mut c = command(&self.db_bin("mariadb"));
         c.args(["--no-defaults", "-h127.0.0.1", &format!("-P{DB_PORT}"), "-uroot", "-B", "--column-names", "--default-character-set=utf8mb4"]);
@@ -179,6 +237,7 @@ impl Host {
     pub async fn start(&self) -> Result<String> {
         if self.is_running() { return Ok("Server už běží".into()) }
         if port_open(PORT).await { bail!("Na portu {PORT} už něco běží (jiný FiveM server?)") }
+        if !crate::setup::installed(&self.dir) { bail!("Nejdřív stáhni server") }
         if !crate::setup::has_key(&self.dir) { bail!("Chybí licenční klíč") }
         self.ensure_db().await?;
         let _ = std::fs::create_dir_all(self.dir.join("logs"));
@@ -246,7 +305,8 @@ impl Host {
     }
 
     pub fn state(&self, since: u64, local: bool) -> Value {
-        let mode = self.access()["mode"].clone();
+        let acc = self.access();
+        let mode = acc["mode"].clone();
         let mut st = self.st.lock().unwrap();
         st.hitches.retain(|t| t.elapsed() < Duration::from_secs(300));
         st.requests.retain(|r| r.at.elapsed() < Duration::from_secs(300));
@@ -256,7 +316,7 @@ impl Host {
             "state": state, "cpu": st.cpu, "ram": st.ram, "dbRam": st.db_ram, "uptime": st.started.map(|t| t.elapsed().as_secs()).unwrap_or(0),
             "players": st.players.len(), "plist": st.players, "hitches": st.hitches.len(), "pcTotal": st.pc_total, "pcUsed": st.pc_used,
             "f8Ver": st.f8_ver, "errVer": st.err_ver, "errCount": st.errs.iter().filter(|e| e.1.level == "err").count(), "running": st.running, "auto": st.auto,
-            "log": st.log.iter().filter(|l| l.0 > since).map(|l| json!({ "i": l.0, "t": l.1 })).collect::<Vec<_>>(), "seq": st.seq, "public": st.public, "mode": mode, "needKey": local && !crate::setup::has_key(&self.dir),
+            "log": st.log.iter().filter(|l| l.0 > since).map(|l| json!({ "i": l.0, "t": l.1 })).collect::<Vec<_>>(), "seq": st.seq, "public": st.public, "mode": mode, "title": acc["title"], "needKey": local && !crate::setup::has_key(&self.dir),
             "joins": st.joins.iter().map(|j| json!({ "id": j.id, "name": j.name })).collect::<Vec<_>>(),
         });
         if local { v["requests"] = json!(st.requests.iter().filter(|r| r.state == "wait").map(|r| json!({ "match": r.code, "name": r.name })).collect::<Vec<_>>()); }
@@ -432,6 +492,12 @@ impl Host {
     pub fn upload_tmp(&self) -> Result<PathBuf> { let d = self.dir.join("upload-tmp"); std::fs::create_dir_all(&d)?; Ok(d.join(random_hex(8))) }
     pub fn fs_action(&self, b: &Value) -> Result<String> {
         let _g = self.files.lock().unwrap();
+        if let (Some(l), "delete") = (b["ps"].as_array(), s(&b["action"])) {
+            let bin = self.dir.join("trash").join(format!("{}-{}", Local::now().format("%Y%m%d-%H%M%S"), random_hex(3)));
+            std::fs::create_dir_all(&bin)?;
+            for x in l { let p = self.safe(s(x))?; if p == self.src() { bail!("Vyber soubor nebo složku") } std::fs::rename(&p, bin.join(name_of(&p))).with_context(|| name_of(&p))?; }
+            return Ok(if l.len() == 1 { "Smazáno".into() } else { format!("Smazáno: {}", l.len()) });
+        }
         let p = self.safe(s(&b["p"]))?;
         if p == self.src() { bail!("Vyber soubor nebo složku") }
         Ok(match s(&b["action"]) {

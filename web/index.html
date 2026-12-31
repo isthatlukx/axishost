@@ -242,11 +242,44 @@
   .ghead { justify-content: flex-start !important; text-align: left !important; } .ghead span { margin-left: auto; }
   #dbt .scroll:has(#dGrid:empty) { display: none; }
   #dbt .bar { gap: 8px; } #dSql { border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
+  #share { width: 440px; max-width: 92vw; padding: 28px; text-align: left; } #share h3 { margin: 0 0 4px; font-size: 18px; } #share p { margin: 0 0 16px; font-size: 13px; color: var(--mut); display: block; }
+  #shCode { padding: 14px 16px; border-radius: 12px; background: #0e0e0e; border: 1px solid #2a2a2a; font: 13px/1.6 Consolas, monospace; overflow-wrap: anywhere; user-select: all; display: block !important; }
+  #shCopy { width: 100%; margin: 12px 0 14px; padding: 12px; background: #34d399; border-color: #34d399; color: #05250f; font-weight: 600; } #shCopy:hover:not(:disabled) { background: #4ade9f; }
+  #shClose { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; padding: 0; border: 0; background: none; color: var(--mut); }
+  #share ol { margin: 0; padding: 16px 0 0 18px; border-top: 1px solid #2a2a2a; font-size: 13px; line-height: 1.9; color: #b9b9b9; } #share ol b { color: #ededed; }
+  .net { display: flex !important; align-items: center; gap: 9px; font-size: 12.5px !important; color: var(--mut) !important; } .net::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #6b6b6b; } .net.ok { color: #34d399 !important; } .net.ok::before { background: #34d399; } .net.bad { color: #f87171 !important; } .net.bad::before { background: #f87171; } .net.wait::before { animation: blink 1s infinite alternate; } @keyframes blink { to { opacity: .25; } }
+  #upd { margin-top: auto; padding: 11px 14px; text-align: left; border: 1px solid #34d39955; background: #34d39914; border-radius: 12px; color: #34d399; } #upd b { display: block; font-size: 13px; } #upd small { font-size: 11.5px; opacity: .75; } #upd:not([hidden]) + .exit { margin-top: 8px; }
+  .updating { position: fixed; inset: 0; z-index: 99; display: grid; place-items: center; background: #0b0b0bf2; font-size: 17px; }
+  /* stav serveru */
+  .hero2 { --c: #8a8e96; display: flex; align-items: center; gap: 18px; padding: 20px 22px; flex: none; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(100deg, color-mix(in srgb, var(--c) 9%, #171717), #171717 55%); position: relative; overflow: hidden; }
+  .hero2.on { --c: #34d399; } .hero2.starting, .hero2.stopping { --c: #fbbf24; } .hero2.lost { --c: #f87171; }
+  .hero2 .ring { position: relative; width: 52px; height: 52px; flex: none; border-radius: 16px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); } .hero2 .ring svg { width: 25px; height: 25px; }
+  .hero2.starting .ring, .hero2.stopping .ring, .hero2.lost .ring { animation: breathe .9s ease-in-out infinite alternate; } @keyframes breathe { to { opacity: .45; } }
+  .hero2 .htext { flex: 1; min-width: 0; } .hero2 b { display: block; font-size: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hero2 span { display: inline-flex; align-items: center; gap: 8px; margin-top: 3px; font-size: 13px; color: var(--c); } .hero2 span::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--c); } .hero2.on span::before { box-shadow: 0 0 0 4px #34d39926; }
+  .errchip { background: #f8717117; border-color: #f8717140; color: #f87171; border-radius: 999px; padding: 7px 14px; font-size: 12.5px; } .errchip:hover:not(:disabled) { background: #f8717126; border-color: #f87171; } .errchip svg { width: 14px; height: 14px; }
+  .hgo { background: #34d399; border-color: #34d399; color: #05250f; font-weight: 600; padding: 11px 20px; border-radius: 12px; } .hgo:hover:not(:disabled) { background: #4ade9f; border-color: #4ade9f; }
+  /* databaze */
+  #dbt.on { overflow: hidden; gap: 10px; padding-bottom: 16px; } #dbt > * { max-width: 1240px; }
+  .dbsplit { flex: 1; min-height: 0; display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 12px; } #dbt .dbsplit .card, #dbt > .card { padding: 0; } .dbsplit.drop { outline: 2px dashed #34d399; outline-offset: 2px; border-radius: 16px; }
+  .dbleft { display: flex; flex-direction: column; min-height: 0; overflow: hidden; } .dbleft input { margin: 10px 10px 0; padding: 8px 12px; border-radius: 9px; border: 1px solid #2a2a2a; background: #101010; color: var(--txt); font: inherit; font-size: 12.5px; } #dTables { flex: 1; overflow: auto; padding: 8px; display: flex; flex-direction: column; gap: 1px; flex-wrap: nowrap; }
+  #dTables button { justify-content: flex-start; gap: 9px; border: 0; background: none; padding: 7px 10px; font-size: 13px; color: #b9b9b9; flex: none; } #dTables button span { overflow: hidden; text-overflow: ellipsis; } #dTables button svg { width: 14px; height: 14px; opacity: .5; } #dTables button:hover { background: #242424; } #dTables button.on { background: #34d39920; color: #34d399; }
+  .dbright { display: flex; flex-direction: column; min-height: 0; overflow: hidden; } .dbhead { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #2a2a2a; } .dbhead b { font-size: 14px; } .dbhead > span { font-size: 12px; color: var(--mut); } .dbhead button { padding: 5px 11px; font-size: 12.5px; }
+  .dbgrid { flex: 1; overflow: auto; position: relative; } #dGrid { border-collapse: separate; border-spacing: 0; font-size: 12.5px; min-width: 100%; } #dGrid td, #dGrid th { border: 0; border-bottom: 1px solid #242424; padding: 7px 14px; max-width: 260px; } #dGrid th { position: sticky; top: 0; background: #1a1a1a; color: #8f8f8f; font-weight: 500; z-index: 1; } #dGrid th.key { color: #34d399; } #dGrid tr:hover td { background: #ffffff07; } #dGrid tr.on td { background: #34d3991c; } #dGrid td.null { color: #5f5f5f; font-style: italic; }
+  .dbsql { flex: none; } .dbsql summary { padding: 11px 16px; cursor: pointer; font-size: 13px; color: #b9b9b9; } .dbsql textarea { width: calc(100% - 28px) !important; margin: 0 14px 10px !important; display: block; } .dbsql button { margin: 0 14px 14px; float: right; }
+  .rowform { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px 12px; max-height: 50vh; overflow: auto; margin-bottom: 18px; } .rowform label { font-size: 12px; color: var(--mut); } .rowform input { margin: 5px 0 0 !important; padding: 8px 10px !important; }
+  .impbar { width: 280px; height: 6px; border-radius: 6px; background: #242424; overflow: hidden; } .impbar i { display: block; height: 100%; width: 0; background: #34d399; transition: width .2s; } .updating { place-content: center; justify-items: center; gap: 16px; }
+  #ctx { position: fixed; z-index: 60; min-width: 190px; padding: 6px; background: #1d1d1d; border: 1px solid #333; border-radius: 12px; box-shadow: 0 14px 36px #000b; display: flex; flex-direction: column; } #ctx button { justify-content: flex-start; gap: 10px; border: 0; background: none; padding: 8px 11px; font-size: 13px; border-radius: 8px; } #ctx button:hover { background: #2b2b2b; } #ctx svg { width: 15px; height: 15px; opacity: .7; }
 </style>
 </head>
 <body class="norail">
 <div id="drag"></div>
 <svg style="display:none">
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.500h.01M7 16.500h.01M11 7.500h6M11 16.500h6"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.500.5l3-3a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.500-.5l-3 3a5 5 0 0 0 7 7L12 19"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.500 6.500l4 4"/></symbol>
   <symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol>
   <symbol id="i-box" viewBox="0 0 24 24"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><path d="M3.5 7 12 11.5 20.500 7M12 11.5v10"/></symbol>
   <symbol id="i-term" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
@@ -301,14 +334,20 @@
     <button data-tab="dbt"><svg class="i"><use href="#i-db"/></svg>Databáze</button>
     <button data-tab="acc"><svg class="i"><use href="#i-shield"/></svg>Přístup</button>
   </nav>
+  <button id="upd" hidden><b id="updV"></b><small>Kliknutím aktualizuješ</small></button>
   <button class="exit" data-power="exit"><svg class="i"><use href="#i-x"/></svg>Zavřít Axis Host</button>
 </aside>
 
 <main>
-  <header><h1 id="title">Dashboard</h1><div class="htools"><button class="connect" id="copy" hidden title="Zkopíruje kód, přes který se kámoš připojí">Kód pro kámoše</button><button class="connect play" id="play" title="Spustí FiveM a připojí tě na server">▶ Hrát</button></div></header>
+  <header><h1 id="title">Dashboard</h1><div class="htools"><button class="connect" id="copy" hidden title="Kód, přes který se kámoš připojí"><svg class="i"><use href="#i-link"/></svg>Kód pro kámoše</button><button class="connect play" id="play" title="Spustí FiveM a připojí tě na server">▶ Hrát</button></div></header>
 
   <section id="dash" class="on">
-    <div class="card hero idle" id="hero"><div class="orb"><svg class="i"><use id="heroIc" href="#i-zap"/></svg></div><div><b id="heroT">Načítám...</b><span id="heroS"></span></div><button id="heroBtn" hidden>Zobrazit chyby</button></div>
+    <div class="hero2 off" id="hero">
+      <div class="ring"><svg class="i"><use href="#i-server"/></svg></div>
+      <div class="htext"><b id="heroT">Načítám…</b><span id="heroS"></span></div>
+      <button id="heroBtn" class="errchip" hidden></button>
+      <button id="heroGo" class="hgo" hidden><svg class="i"><use href="#i-play"/></svg>Zapnout server</button>
+    </div>
     <div class="stats">
       <div class="card stat"><label><svg class="i"><use href="#i-users"/></svg>Hráči</label><strong id="players">0</strong></div>
       <div class="card stat"><label><svg class="i"><use href="#i-cpu"/></svg>CPU serveru</label><strong id="cpu">0<small>%</small></strong></div>
@@ -382,8 +421,8 @@
       <button id="fReload" title="Načíst znovu (F5)"><svg class="i"><use href="#i-re"/></svg></button>
       <span id="fPath" class="fcrumbs"></span><span class="grow"></span>
       <button id="fRestart" class="go" hidden></button>
-      <button id="fNewFile">Nový soubor</button><button id="fNewDir">Nová složka</button>
-      <button id="fUpDir">Nahrát složku</button><button class="main" id="fUp">Nahrát soubory</button>
+      <button id="fNewDir"><svg class="i"><use href="#i-folder"/></svg>Nová složka</button><button id="fNewFile"><svg class="i"><use href="#i-doc"/></svg>Nový soubor</button>
+      <button id="fUpDir"><svg class="i"><use href="#i-up"/></svg>Nahrát složku</button><button class="main" id="fUp"><svg class="i"><use href="#i-up"/></svg>Nahrát soubory</button>
       <input type="file" id="fInput" multiple hidden><input type="file" id="fDirInput" webkitdirectory hidden>
     </div>
     <div class="fbox card" id="fBox">
@@ -402,10 +441,21 @@
   </section>
 
   <section id="dbt">
-    <div class="card toolbar"><div class="bar" id="dTables"></div></div>
-    <div class="card scroll"><table id="dGrid"></table></div>
-    <div class="bar"><button id="dPrev">Předchozí</button><button id="dNext">Další</button><span id="dInfo"></span></div>
-    <div class="card"><textarea id="dSql" spellcheck="false" placeholder="SQL, např. SELECT * FROM users"></textarea><div class="bar"><span class="grow"></span><button id="dDir">Otevřít zálohy</button><button id="dBack">Zálohovat databázi</button><button class="main" id="dRun">Spustit SQL</button></div></div>
+    <div class="ftool">
+      <span class="grow"></span>
+      <button id="dDir"><svg class="i"><use href="#i-folder"/></svg>Zálohy</button>
+      <button id="dBack"><svg class="i"><use href="#i-save"/></svg>Zálohovat</button>
+      <button id="dExp"><svg class="i"><use href="#i-dl"/></svg>Stáhnout .sql</button>
+      <button class="main" id="dImp"><svg class="i"><use href="#i-up"/></svg>Nahrát .sql</button><input type="file" id="dFile" accept=".sql" hidden>
+    </div>
+    <div class="dbsplit" id="dDrop">
+      <div class="card dbleft"><input id="dFind" placeholder="Hledat tabulku…"><div id="dTables"></div></div>
+      <div class="card dbright">
+        <div class="dbhead"><b id="dName"></b><span id="dInfo"></span><span class="grow"></span><button id="dAdd"><svg class="i"><use href="#i-plus"/></svg>Řádek</button><button id="dDel" disabled><svg class="i"><use href="#i-trash"/></svg>Smazat řádek</button><button id="dPrev">‹</button><button id="dNext">›</button></div>
+        <div class="dbgrid"><table id="dGrid"></table><div class="empty" id="dEmpty" hidden></div></div>
+      </div>
+    </div>
+    <details class="card dbsql"><summary>SQL příkaz</summary><textarea id="dSql" spellcheck="false" placeholder="SELECT * FROM users"></textarea><button class="main" id="dRun">Spustit</button></details>
   </section>
 
   <section id="acc">
@@ -425,7 +475,7 @@
     </div>
     <div class="card">
       <h2><svg class="i"><use href="#i-users"/></svg>Kdo má přístup do panelu</h2>
-      <div id="aCodeBox" hidden><p class="hint">Pošli kámošovi tenhle kód. V Axis Hostu dá <b>Připojit se k hostingu</b> a ty ho potvrdíš.</p><div class="code"><span id="aCode"></span><button id="aCopy">Kopírovat</button></div></div>
+      <div id="aCodeBox" hidden><p class="hint">Pošli kámošovi tenhle kód. V Axis Hostu dá <b>Připojit se k hostingu</b> a ty ho potvrdíš.</p><div class="code"><span id="aCode"></span><button id="aCopy">Kopírovat</button></div><p class="net wait" id="aNet"></p></div>
       <div id="aDevices"></div>
       <p class="hint">Kdo má přístup do panelu, může měnit soubory a databázi na tomhle PC. Pouštěj jen lidi, kterým věříš.</p>
     </div>
@@ -453,6 +503,13 @@
   <button data-win="max" title="Maximalizovat"><svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" rx="1.5"/></svg></button>
   <button data-win="close" title="Zavřít"><svg viewBox="0 0 12 12"><path d="m3 3 6 6M9 3 3 9"/></svg></button>
 </div>
+<dialog id="share">
+  <button id="shClose" title="Zavřít">✕</button>
+  <h3>Kód pro kámoše</h3><p>Pustí ho do panelu, kde může spravovat server.</p>
+  <div id="shCode"></div><button id="shCopy">Zkopírovat kód</button><p class="net wait" id="shNet"></p>
+  <ol><li>Pošli mu kód.</li><li>V Axis Hostu dá <b>Připojit se k hostingu</b> a vloží ho.</li><li>Tobě vyskočí okno a dáš <b>Povolit</b>.</li></ol>
+</dialog>
+<div id="ctx" hidden></div>
 <dialog id="ask"><p id="askText"></p><div><button id="no">Zrušit</button><button id="yes">Potvrdit</button></div></dialog>
 
 <script>
@@ -492,6 +549,20 @@ function askText(text, value) {
     d.onclose = () => { i.remove(); done(d.returnValue === 'y' ? i.value : null); }; d.showModal(); i.select();
   });
 }
+function askForm(text, cols) {
+  return new Promise(done => {
+    const d = $('ask'), f = el('div', 'rowform'); $('askText').textContent = text; $('askText').after(f); d.returnValue = '';
+    for (const c of cols) { const l = el('label', '', c), i = el('input'); i.dataset.c = c; i.placeholder = 'nevyplněné = výchozí'; l.append(i); f.append(l); }
+    $('yes').onclick = () => d.close('y'); $('no').onclick = () => d.close();
+    d.onclose = () => { const v = {}; f.querySelectorAll('input').forEach(i => { if (i.value !== '') v[i.dataset.c] = i.value === 'NULL' ? null : i.value; }); f.remove(); done(d.returnValue === 'y' && Object.keys(v).length ? v : null); }; d.showModal();
+  });
+}
+function menu(e, items) {
+  e.preventDefault(); e.stopPropagation(); const m = $('ctx'); m.textContent = '';
+  for (const [ic, label, fn] of items) { const b = el('button'); b.innerHTML = icon(ic); b.append(label); b.onclick = () => { m.hidden = true; fn(); }; m.append(b); }
+  m.hidden = false; m.style.left = Math.min(e.clientX, innerWidth - m.offsetWidth - 8) + 'px'; m.style.top = Math.min(e.clientY, innerHeight - m.offsetHeight - 8) + 'px';
+}
+addEventListener('click', () => $('ctx').hidden = true); addEventListener('blur', () => $('ctx').hidden = true);
 function ask(text) {
   return new Promise(done => {
     const d = $('ask'); $('askText').textContent = text; d.returnValue = '';
@@ -526,17 +597,31 @@ document.querySelectorAll('[data-power]').forEach(b => b.onclick = async () => {
 window.axisClose = async () => { if (remote || await ask('Zavřít Axis Host? Server se vypne.')) host.postMessage('quit'); };
 let code = '';
 $('copy').hidden = remote;
-$('copy').onclick = async () => { if (!code) code = (await api('/api/access')).code; copyText(code).then(() => toast('Kód zkopírovaný, pošli ho kámošovi')); };
+// okno s kodem: rovnou zkopiruje a ukaze, jestli se kamos muze pripojit
+$('copy').onclick = async () => {
+  if (!code) code = (await api('/api/access')).code || '';
+  $('shCode').textContent = code; $('share').showModal(); shareCopy();
+};
+const shareCopy = async () => { const ok = await copyText(code); $('shCopy').textContent = ok ? '✓ Zkopírováno' : 'Zkopírovat kód'; clearTimeout(shareCopy.t); shareCopy.t = setTimeout(() => $('shCopy').textContent = 'Zkopírovat kód', 2500); return ok; };
+$('shCopy').onclick = shareCopy; $('shClose').onclick = () => $('share').close();
+$('share').onclick = e => { if (e.target === $('share')) $('share').close(); };
+function drawNet(n) {
+  const st = n === 'ok' ? 'ok' : n ? 'bad' : 'wait';
+  for (const id of ['shNet', 'aNet']) { $(id).className = 'net ' + st; $(id).textContent = { ok: 'Připraveno, kámoš se může připojit', wait: 'Připravuju spojení…', bad: 'Spojení blokuje síť, VPN nebo antivirus. Vypni je na chvíli a zkus to znovu.' }[st]; $(id).title = st === 'bad' ? n : ''; }
+}
+function drawUpdate(v) { $('upd').hidden = !v; if (v) $('updV').textContent = 'Nová verze ' + v; }
+$('upd').onclick = async () => { if (state === 'off' || await ask('Aktualizovat? Server se na chvilku vypne a hned zase zapne. O nic nepřijdeš.')) { document.body.append(el('div', 'updating', 'Aktualizuju…')); act('/hub/update', {}); } };
 $('play').onclick = () => {
   if (state !== 'on') return toast('Server ještě neběží');
   if (remote) { if (host) host.postMessage('play'); return toast('Spouštím FiveM'); }
   act('/api/power', { action: 'play' });
 };
-function copyText(t) {
-  if (navigator.clipboard) return navigator.clipboard.writeText(t);
-  const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); return Promise.resolve();
+async function copyText(t) {
+  // v okne appky to zkopiruje primo Windows
+  if (host) { host.postMessage('copy:' + t); return true; }
+  try { await navigator.clipboard.writeText(t); return true; } catch {}
+  const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok;
 }
-$('copy').onclick = () => copyText(connectCmd).then(() => toast('Zkopírováno: ' + connectCmd));
 
 const load = k => { try { return new Set(JSON.parse(localStorage[k] || '[]')); } catch { return new Set(); } };
 const pins = load('axisPins');
@@ -723,15 +808,16 @@ $('showInfo').onchange = drawErrors;
 $('errClear').onclick = async () => { await act('/api/errors', {}); loadErrors(); };
 $('errCopy').onclick = () => { const l = errors.filter(e => e.level !== 'info'); l.length ? copyErrors(l) : toast('Žádné chyby ke zkopírování'); };
 $('heroBtn').onclick = () => show('err');
+let sName = 'Server', sPlayers = 0;
 function hero(st, n) {
   if (st === 'on' && booting) st = 'starting';
-  const off = st !== 'on', bad = n > 0;
-  $('hero').className = 'card hero' + (bad ? ' bad' : off ? ' idle' : '');
-  $('heroIc').setAttribute('href', bad ? '#i-bug' : off ? '#i-zap' : '#i-ok');
-  $('heroT').textContent = bad ? 'Počet chyb: ' + n : off ? { off: 'Server je vypnutý', starting: 'Server startuje...', stopping: 'Server se vypíná', lost: remote ? 'Spojení s hostitelem vypadlo, zkouším to znovu' : 'Panel neběží' }[st] : 'Všechno běží v pohodě';
-  $('heroS').textContent = bad ? 'Skripty: ' + [...new Set(errors.filter(e => e.level === 'err').map(e => e.script))].join(', ') : off ? '' : 'Klikni na Hrát a FiveM tě sám připojí';
-  $('heroBtn').hidden = !bad;
+  $('hero').className = 'hero2 ' + st;
+  $('heroT').textContent = st === 'lost' ? 'Obnovuju spojení' : sName;
+  $('heroS').textContent = { off: 'Offline', starting: 'Startuje, chviličku…', stopping: 'Vypíná se…', on: 'Online' + ' · ' + (sPlayers === 1 ? '1 hráč' : sPlayers > 1 && sPlayers < 5 ? sPlayers + ' hráči' : sPlayers + ' hráčů'), lost: remote ? 'Čekám na hostitele' : 'Axis Host neodpovídá' }[st];
+  $('heroBtn').hidden = !n; $('heroBtn').innerHTML = icon('bug') + (n === 1 ? '1 chyba' : n < 5 ? n + ' chyby' : n + ' chyb');
+  $('heroGo').hidden = st !== 'off';
 }
+$('heroGo').onclick = () => { $('heroGo').hidden = true; act('/api/power', { action: 'start' }); };
 const names = { off: 'OFFLINE', starting: 'STARTUJE', stopping: 'VYPÍNÁ SE', on: 'ONLINE', lost: 'BEZ PANELU' };
 function badge(id, cls, text) { $(id).className = 'badge ' + cls; $(id).textContent = text; }
 const unit = (id, v, u) => $(id).innerHTML = Number(v) + '<small>' + u + '</small>';
@@ -759,8 +845,8 @@ async function tick() {
     if (now.size !== lastCount) { lastCount = now.size; countAt = Date.now(); }
     booting = s.state !== 'on' || s.uptime < 30 || (s.uptime < 180 && Date.now() - countAt < 10000);
     if (wasBooting !== booting) drawIssues();
-    hero(s.state, s.errCount || 0);
-    drawRequests(s.requests || [], s.joins || []); drawPublic(s.public); mode0 = s.mode;
+    sName = s.title || 'Server'; sPlayers = s.players; hero(s.state, s.errCount || 0);
+    drawRequests(s.requests || [], s.joins || []); drawPublic(s.public); mode0 = s.mode; if (!remote) { drawNet(s.net); drawUpdate(s.update); }
     $('auto').checked = !!s.auto;
     const pl = [].concat(s.plist || []), pbox = $('plist'); $('pCount').textContent = pl.length; hasPlayers = pl.length > 0; rail(); pbox.textContent = '';
     if (!pl.length) pbox.append(el('div', 'none', 'Nikdo není připojený'));
@@ -791,6 +877,7 @@ async function loadFiles() {
   const crumb = (label, p) => { const b = el('button', '', label); b.onclick = () => goDir(p); crumbs.append(b); };
   crumb('resources', '');
   dir.split('/').filter(Boolean).forEach((part, i, all) => crumb(part, all.slice(0, i + 1).join('/')));
+  fSig = JSON.stringify(j.list);
   $('fRestart').hidden = !resHere; $('fRestart').textContent = '↻ Restart ' + resHere;
   $('fBack').disabled = !dir;
   drawFiles();
@@ -813,6 +900,12 @@ function drawFiles() {
       drawStatus();
     };
     r.ondblclick = () => f.dir ? goDir(join(dir, f.name)) : editFile(join(dir, f.name));
+    r.oncontextmenu = e => {
+      if (!sel.has(f.name)) r.onclick({});
+      const l = [['pen', 'Přejmenovat', renameSel], ['trash', sel.size > 1 ? 'Smazat vybrané' : 'Smazat', deleteSel]];
+      if (!f.dir) l.unshift(['dl', 'Stáhnout', downloadSel]); if (sel.size > 1) l.splice(l.findIndex(x => x[1] === 'Přejmenovat'), 1);
+      menu(e, [[f.dir ? 'folder' : 'doc', f.dir ? 'Otevřít' : 'Upravit', r.ondblclick], ...l, ['folder', 'Nová složka', () => $('fNewDir').click()]]);
+    };
     box.append(r); return r;
   });
   if (!list.length && !dir) box.append(el('div', 'empty', 'Přetáhni sem složky se skripty'));
@@ -826,14 +919,17 @@ function drawStatus() {
 }
 async function renameSel() {
   if (sel.size !== 1) return;
-  const [name] = sel, n = await askText('Nové jméno', name);
-  if (n && n !== name) { await act('/api/fs', { action: 'rename', p: join(dir, name), to: join(dir, n) }); sel = new Set([n]); loadFiles(); }
+  const [name] = sel, at = dir, n = await askText('Nové jméno', name); if (!n || n === name) return;
+  const f = files.find(f => f.name === name); if (f) f.name = n; sel = new Set([n]); drawFiles();
+  const j = await api('/api/fs', { action: 'rename', p: join(at, name), to: join(at, n) }); if (/^Chyba/.test(j.msg)) toast(j.msg);
+  if (dir === at) loadFiles();
 }
 async function deleteSel() {
   const names = [...sel], at = dir; if (!names.length) return;
   if (!await ask('Smazat ' + (names.length === 1 ? names[0] : names.length + ' položek') + '? Půjde do koše.')) return;
-  for (const n of names) await act('/api/fs', { action: 'delete', p: join(at, n) });
-  sel.clear(); loadFiles();
+  files = files.filter(f => !names.includes(f.name)); sel.clear(); drawFiles();
+  await act('/api/fs', { action: 'delete', ps: names.map(n => join(at, n)) });
+  if (dir === at) loadFiles();
 }
 async function downloadSel() {
   for (const f of files.filter(f => !f.dir && sel.has(f.name))) {
@@ -842,6 +938,14 @@ async function downloadSel() {
     const a = el('a'); a.href = URL.createObjectURL(await r.blob()); a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 }
+// kdyz slozku zmeni nekdo jiny, ukaze se to samo
+let fSig = '';
+setInterval(async () => {
+  if (!$('files').classList.contains('on') || uploading || document.hidden || $('ask').open) return;
+  const at = dir, j = await api('/api/files?p=' + q(at)).catch(() => null);
+  if (j && j.list && at === dir && JSON.stringify(j.list) !== fSig) { fSig = JSON.stringify(j.list); files = j.list; sel = new Set([...sel].filter(n => files.some(f => f.name === n))); drawFiles(); }
+}, 2500);
+$('fBox').oncontextmenu = e => menu(e, [['folder', 'Nová složka', () => $('fNewDir').click()], ['doc', 'Nový soubor', () => $('fNewFile').click()], ['up', 'Nahrát soubory', () => $('fUp').click()], ['up', 'Nahrát složku', () => $('fUpDir').click()]]);
 $('fBack').onclick = up;
 $('fReload').onclick = loadFiles;
 $('fRen').onclick = renameSel; $('fDel').onclick = deleteSel; $('fDown').onclick = downloadSel;
@@ -868,7 +972,7 @@ $('fText').oninput = () => fileDirty = true;
 $('fSave').onclick = saveFile;
 $('fClose').onclick = async () => { if (fileDirty && !await ask('Zahodit neuložené změny?')) return; openFile = null; fileDirty = false; $('fEdit').hidden = true; };
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 's' && $('files').classList.contains('on')) { e.preventDefault(); saveFile(); } });
-$('fNewDir').onclick = async () => { const n = await askText('Jméno složky'); if (n) { await act('/api/fs', { action: 'mkdir', p: join(dir, n) }); loadFiles(); } };
+$('fNewDir').onclick = async () => { const n = await askText('Jméno složky'); if (n) { await act('/api/fs', { action: 'mkdir', p: join(dir, n) }); sel = new Set([n]); loadFiles(); } };
 $('fNewFile').onclick = async () => { const n = await askText('Jméno souboru'); if (n) { await act('/api/file', { p: join(dir, n), text: '' }); await loadFiles(); editFile(join(dir, n)); } };
 let uploading = false;
 async function upload(list) {
@@ -914,48 +1018,83 @@ $('files').ondrop = async e => {
   upload(out);
 };
 // ---- databaze ----
-// zaloha se dela i sama pri kazdem startu serveru
+let table = '', page = 0, tables = [], grid = null, rowSel = -1;
 $('dBack').onclick = () => act('/api/db/backup', {}); $('dDir').hidden = remote; $('dDir').onclick = () => act('/api/open', { name: ':backups' });
-let table = '', page = 0;
-function drawGrid(r, keys) {
-  const t = $('dGrid'), cols = [].concat(r.cols || []), rows = [].concat(r.rows || []); t.textContent = '';
-  const head = el('tr'); cols.forEach(c => head.append(el('th', '', c))); t.append(head);
-  for (const row of rows) {
+const keyOf = row => { const k = {}; grid.keys.forEach(c => k[c] = row[grid.cols.indexOf(c)]); return k; };
+function drawGrid(r) {
+  grid = { cols: r.cols || [], rows: r.rows || [], keys: r.keys || [] }; rowSel = -1; $('dDel').disabled = true;
+  const t = $('dGrid'); t.textContent = '';
+  const head = el('tr'); grid.cols.forEach(c => { const h = el('th', '', c); if (grid.keys.includes(c)) h.className = 'key'; head.append(h); }); t.append(head);
+  grid.rows.forEach((row, n) => {
     const tr = el('tr');
-    [].concat(row).forEach((v, i) => {
-      const td = el('td', '', v);
-      if (keys.length) td.ondblclick = async () => {
-        const nv = await askText(cols[i] + ' (napiš NULL pro prázdnou hodnotu)', v); if (nv === null || nv === v) return;
-        const key = {}; keys.forEach(k => key[k] = [].concat(row)[cols.indexOf(k)]);
-        const j = await act('/api/db/cell', { table, col: cols[i], value: nv === 'NULL' ? null : nv, key }); if (j) loadTable();
+    tr.onclick = () => { [...t.rows].forEach(x => x.classList.remove('on')); tr.classList.add('on'); rowSel = n; $('dDel').disabled = !grid.keys.length; };
+    row.forEach((v, i) => {
+      const td = el('td', v === 'NULL' ? 'null' : '', v); td.title = v;
+      if (grid.keys.length) td.ondblclick = async () => {
+        const nv = await askText(grid.cols[i], v); if (nv === null || nv === v) return;
+        const old = row[i], key = keyOf(row); td.textContent = nv; // hned ukazat, ulozit na pozadi
+        const j = await act('/api/db/cell', { table, col: grid.cols[i], value: nv === 'NULL' ? null : nv, key });
+        if (!j || /^Chyba/.test(j.msg)) td.textContent = old; else row[i] = nv;
       };
       tr.append(td);
     });
     t.append(tr);
-  }
-  $('dInfo').textContent = rows.length + ' řádků' + (keys.length ? ' · dvojklik na buňku ji upraví' : '');
+  });
+  $('dEmpty').hidden = !!grid.rows.length; $('dEmpty').textContent = 'Tabulka je prázdná';
+  const from = page * 100; $('dInfo').textContent = grid.rows.length ? (from + 1) + '–' + (from + grid.rows.length) : '';
+  $('dPrev').disabled = !page; $('dNext').disabled = grid.rows.length < 100;
 }
 async function loadTable() {
   const r = await api('/api/db/table?t=' + q(table) + '&page=' + page); if (!r.cols) return fail(r);
-  drawGrid(r, [].concat(r.keys || []));
+  // prazdna tabulka nevraci hlavicku
+  if (!r.cols.length) { const c = await api('/api/db/sql', { sql: 'SHOW COLUMNS FROM `' + table + '`' }); r.cols = (c.rows || []).map(x => x[0]); }
+  $('dName').textContent = table; drawGrid(r);
+}
+function drawTables() {
+  const box = $('dTables'), f = $('dFind').value.toLowerCase(); box.textContent = '';
+  for (const n of tables.filter(t => t.toLowerCase().includes(f))) {
+    const b = el('button', n === table ? 'on' : ''); b.innerHTML = icon('db'); b.append(el('span', '', n));
+    b.onclick = () => { table = n; page = 0; drawTables(); loadTable(); };
+    b.oncontextmenu = e => menu(e, [['trash', 'Smazat tabulku', async () => { if (await ask('Smazat celou tabulku ' + n + '? Před tím se udělá záloha.')) { await act('/api/db/row', { table: n, action: 'drop' }); table = ''; loadDb(); } }]]);
+    box.append(b);
+  }
 }
 async function loadDb() {
   const j = await api('/api/db'); if (!j.tables) return fail(j);
-  const box = $('dTables'); box.textContent = '';
-  const names = [].concat(j.tables);
-  if (!names.includes(table)) { table = names[0] || ''; page = 0; if (table) loadTable(); }
-  $('dPrev').hidden = $('dNext').hidden = !table;
-  for (const n of names) { const b = el('button', n === table ? 'on' : '', n); b.onclick = () => { table = n; page = 0; loadDb(); loadTable(); }; box.append(b); }
-  if (!names.length) box.append(el('span', '', 'Databáze je zatím prázdná'));
+  tables = j.tables; $('dFind').hidden = tables.length < 8;
+  if (!tables.includes(table)) { table = tables[0] || ''; page = 0; if (table) loadTable(); }
+  if (!tables.length) { $('dGrid').textContent = ''; $('dName').textContent = ''; $('dInfo').textContent = ''; $('dEmpty').hidden = false; $('dEmpty').textContent = 'Databáze je prázdná. Přetáhni sem svůj .sql soubor.'; }
+  for (const b of ['dAdd', 'dDel', 'dPrev', 'dNext']) $(b).hidden = !tables.length;
+  drawTables();
 }
-$('dPrev').onclick = () => { if (table && page > 0) { page--; loadTable(); } };
-$('dNext').onclick = () => { if (table) { page++; loadTable(); } };
+$('dFind').oninput = drawTables;
+$('dPrev').onclick = () => { page--; loadTable(); }; $('dNext').onclick = () => { page++; loadTable(); };
+$('dDel').onclick = async () => { const row = grid.rows[rowSel]; if (row && await ask('Smazat vybraný řádek?')) { await act('/api/db/row', { table, action: 'delete', key: keyOf(row) }); loadTable(); } };
+$('dAdd').onclick = async () => { const v = await askForm('Nový řádek', grid.cols); if (v) { await act('/api/db/row', { table, action: 'add', values: v }); loadTable(); } };
 $('dRun').onclick = async () => {
   const sql = $('dSql').value.trim(); if (!sql) return;
   if (/\b(drop|delete|truncate|update|alter)\b/i.test(sql) && !await ask('Tenhle příkaz mění data. Spustit?')) return;
   const r = await api('/api/db/sql', { sql }); if (!r.cols) return fail(r);
-  table = ''; drawGrid(r, []); toast('Hotovo');
+  if (r.cols.length) { $('dName').textContent = 'Výsledek'; page = 0; drawGrid(r); } else loadDb().then(() => table && loadTable());
+  toast('Hotovo');
 };
+$('dExp').onclick = async () => { toast('Připravuju soubor'); saveBlob(await fetch('/api/db/export', { headers: { 'X-Token': TOKEN } }), 'databaze.sql'); };
+async function saveBlob(r, name) { if (!r.ok) return toast('Nejde stáhnout ' + name); const a = el('a'); a.href = URL.createObjectURL(await r.blob()); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+$('dImp').onclick = () => $('dFile').click();
+$('dFile').onchange = () => { importSql($('dFile').files[0]); $('dFile').value = ''; };
+$('dDrop').ondragover = e => { e.preventDefault(); $('dDrop').classList.add('drop'); }; $('dDrop').ondragleave = e => { if (!$('dDrop').contains(e.relatedTarget)) $('dDrop').classList.remove('drop'); };
+$('dDrop').ondrop = e => { e.preventDefault(); $('dDrop').classList.remove('drop'); importSql(e.dataTransfer.files[0]); };
+async function importSql(f) {
+  if (!f) return; if (!/\.sql$/i.test(f.name)) return toast('Špatný soubor, musí končit .sql');
+  if (tables.length && !await ask('Nahrát ' + f.name + '? Stejné tabulky se můžou přepsat, před tím se udělá záloha.')) return;
+  const box = el('div', 'updating'), bar = el('div', 'impbar'), fill = el('i'); bar.append(fill); const txt = el('span', '', 'Nahrávám databázi…'); box.append(txt, bar); document.body.append(box);
+  await new Promise(ok => {
+    const x = new XMLHttpRequest(); x.open('POST', '/api/db/import'); x.setRequestHeader('X-Token', TOKEN);
+    x.upload.onprogress = e => { fill.style.width = e.loaded / e.total * 100 + '%'; if (e.loaded === e.total) txt.textContent = 'Ukládám do databáze…'; };
+    x.onload = () => { try { toast(JSON.parse(x.responseText).msg); } catch { toast('Chyba: nenahrálo se'); } ok(); }; x.onerror = () => { toast('Chyba: spojení se přerušilo'); ok(); }; x.send(f);
+  });
+  box.remove(); table = ''; loadDb();
+}
 // ---- pristup ----
 let mode = 'dev', people = [];
 function drawMode() { document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('sel', b.dataset.mode === mode)); }
@@ -987,7 +1126,7 @@ function drawPeople() {
 async function addPerson(role) { const id = $('pId').value.trim(); if (!id) return $('pId').focus(); people = people.filter(p => p.id !== id && p.id !== 'discord:' + id).concat({ id, name: '', role }); const j = await saveAccess(); if (j && !/^Chyba/.test(j.msg)) $('pId').value = ''; loadAccess(); }
 $('pAllow').onclick = () => addPerson('allow'); $('pAdmin').onclick = () => addPerson('admin');
 $('pId').onkeydown = e => { if (e.key === 'Enter') addPerson('allow'); };
-$('aCopy').onclick = () => $('copy').onclick();
+$('aCopy').onclick = async () => { await copyText(code); toast('Kód zkopírovaný, pošli ho kámošovi'); };
 $('aSave').onclick = saveAccess;
 function drawPublic(p) {
   const e = $('aPublic'); e.hidden = !p; if (!p) return;

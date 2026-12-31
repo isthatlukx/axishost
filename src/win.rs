@@ -40,9 +40,11 @@ pub fn window(rt: tokio::runtime::Runtime) {
         if (w, h) != (b.width, b.height) { win.set_inner_size(tao::dpi::PhysicalSize::new(w, h)); }
     }
     if let Some(m) = win.current_monitor() { let (a, b) = (m.size(), win.outer_size()); win.set_outer_position(tao::dpi::PhysicalPosition::new(m.position().x + (a.width.saturating_sub(b.width) / 2) as i32, m.position().y + (a.height.saturating_sub(b.height) / 2) as i32)); }
+    let start = home.clone();
+    let home = home.trim_end_matches("panel").to_string();
     let (p, a, h) = (el.create_proxy(), app.clone(), home.clone());
     let mut ctx = WebContext::new(Some(app.dir.join("webview")));
-    let view = WebViewBuilder::new_with_web_context(&mut ctx).with_url(&home).with_background_color((11, 11, 11, 255)).with_devtools(false)
+    let view = WebViewBuilder::new_with_web_context(&mut ctx).with_url(&start).with_background_color((11, 11, 11, 255)).with_devtools(false)
         .with_initialization_script(include_str!("../web/window.js"))
         .with_ipc_handler(move |r| { let _ = p.send_event(r.body().clone()); })
         // okno ukazuje jen Axis Host, tady nebo u kamarada
@@ -78,10 +80,12 @@ pub fn window(rt: tokio::runtime::Runtime) {
                 if let Some(v) = &view { let _ = v.load_url(&home); }
             }
             "play" => { let _ = open::that_detached(app.game_url()); }
-            "quit" => {
+            "quit" | "update" => {
                 win.set_visible(false);
-                if let Some(rt) = rt.take() { rt.block_on(app.shutdown()); std::process::exit(0); }
+                // pri zavreni se pripravena aktualizace vymeni taky, jen se nic znovu neotevira
+                if let Some(rt) = rt.take() { rt.block_on(app.shutdown()); let _ = crate::update::apply(&app, msg == "update"); std::process::exit(0); }
             }
+            m if m.starts_with("copy:") && m.len() < 500_000 => { let _ = arboard::Clipboard::new().and_then(|mut c| c.set_text(m[5..].to_string())); }
             m => if let Some(d) = m.strip_prefix("size:") {
                 let d = match d { "n" => ResizeDirection::North, "s" => ResizeDirection::South, "e" => ResizeDirection::East, "w" => ResizeDirection::West, "ne" => ResizeDirection::NorthEast, "nw" => ResizeDirection::NorthWest, "se" => ResizeDirection::SouthEast, _ => ResizeDirection::SouthWest };
                 let _ = win.drag_resize_window(d);

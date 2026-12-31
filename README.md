@@ -4,8 +4,8 @@
 <p align="center"><a href="https://github.com/isthatlukx/axishost/releases/latest/download/AxisHost.exe"><b>⬇ Stáhnout Axis Host pro Windows</b></a></p>
 
 ## Hostuju
-1. Spusť **AxisHost.exe** a dej **Hostovat server**. Všechno se stáhne a nastaví samo.
-2. Jen jednou: klikni na **Získat klíč zdarma**, zkopíruj ho, vlož do okna a dej **Uložit klíč a spustit server**. Bez licenčního klíče FiveM server nespustí.
+1. Spusť **AxisHost.exe** a dej **Hostovat server**.
+2. Udělej tři kroky na obrazovce: **Stáhnout**, vložit **licenční klíč** (zdarma, odkaz je v appce) a **Zapnout**.
 3. Pošli kámošovi kód přes tlačítko **Kód pro kámoše**.
 
 ## Připojuju se ke kámošovi
@@ -15,6 +15,7 @@
 
 ## Dobré vědět
 - Když Windows ukáže modré okno „Systém Windows ochránil váš počítač“, dej **Další informace → Přesto spustit**. Program nemá placený podpis.
+- Nové verze se nainstalují samy. Server, databáze, skripty i nastavení zůstanou.
 - Když se zeptá brána firewall, dej **Povolit**.
 - Kdo má přístup do panelu, může měnit soubory a databázi na PC hostitele. Povol jen lidi, kterým věříš.
 - Všechna data jsou v `%LOCALAPPDATA%\AxisHost`.

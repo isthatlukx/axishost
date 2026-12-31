@@ -1,9 +1,11 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 mod host;
+mod net;
 mod public;
 mod setup;
 mod tunnel;
 mod turbo;
+mod update;
 mod web;
 mod win;
 
@@ -20,8 +22,9 @@ pub struct App {
     pub setup: Mutex<setup::Status>,
     pub endpoint: OnceLock<iroh::Endpoint>,
     pub client: Mutex<Option<Arc<tunnel::Client>>>,
-    pub update: Mutex<String>,
+    pub update: Mutex<update::Ready>,
     hosting: AtomicBool,
+    pub was_running: AtomicBool,
     pub key: iroh::SecretKey,
     pub turbo: turbo::Turbo,
     events: Box<dyn Fn(&str) + Send + Sync>,
@@ -50,9 +53,19 @@ impl App {
         let p = self.client.lock().unwrap().as_ref().map(|c| c.game_port);
         format!("fivem://connect/127.0.0.1:{}", p.unwrap_or(tunnel::GAME_PORT))
     }
+    /// Je tohle PC dosazitelne pro ostatni? "" = jeste se zjistuje, "ok", jinak duvod
+    pub fn net(&self) -> String {
+        use iroh::Watcher;
+        let Some(e) = self.endpoint.get() else { return String::new() };
+        if std::env::var("AXIS_NO_RELAY").is_ok() { return "ok".into() }
+        let l = e.home_relay_status().get();
+        if l.iter().any(|r| r.is_connected()) { return "ok".into() }
+        l.iter().find_map(|r| r.last_error().map(|e| format!("{e:#}"))).unwrap_or_default().chars().take(300).collect()
+    }
     pub async fn shutdown(&self) {
         let c = self.client.lock().unwrap().take();
         if let Some(c) = c { c.close().await; }
+        self.was_running.store(self.host.is_running(), Ordering::Relaxed);
         self.turbo.stop().await;
         self.host.shutdown().await;
         // jeste stihnout zavrit port na routeru
@@ -82,7 +95,7 @@ async fn boot(events: Box<dyn Fn(&str) + Send + Sync>) -> Result<(Arc<App>, Stri
     let key = load_key(&dir)?;
     let app = Arc::new(App {
         host: host::Host::new(dir.clone()), token: host::random_hex(16), setup: Default::default(), endpoint: OnceLock::new(), client: Default::default(),
-        update: Default::default(), hosting: AtomicBool::new(false), key: key.clone(), turbo: Default::default(), events, dir: dir.clone(),
+        update: Default::default(), hosting: AtomicBool::new(false), was_running: AtomicBool::new(false), key: key.clone(), turbo: Default::default(), events, dir: dir.clone(),
     });
     // stejny port pokazde, at si okno pamatuje oblibene
     let l = match tokio::net::TcpListener::bind(("127.0.0.1", 47120)).await { Ok(l) => l, Err(_) => tokio::net::TcpListener::bind(("127.0.0.1", 0)).await? };
@@ -96,15 +109,14 @@ async fn boot(events: Box<dyn Fn(&str) + Send + Sync>) -> Result<(Arc<App>, Stri
             match tunnel::start(a.clone(), key.clone()).await { Ok(e) => { let _ = a.endpoint.set(e); break } Err(_) => tokio::time::sleep(std::time::Duration::from_secs(3)).await }
         }
     });
-    let a = app.clone();
-    tokio::spawn(async move {
-        let c = reqwest::Client::builder().user_agent("axis-host").timeout(std::time::Duration::from_secs(10)).build().ok()?;
-        let v: Value = c.get("https://api.github.com/repos/isthatlukx/axishost/releases/latest").send().await.ok()?.json().await.ok()?;
-        let t = v["tag_name"].as_str()?.trim_start_matches('v').to_string();
-        let n = |s: &str| s.split('.').map(|x| x.parse::<u32>().unwrap_or(0)).collect::<Vec<_>>();
-        if n(&t) > n(env!("CARGO_PKG_VERSION")) { *a.update.lock().unwrap() = t; }
-        Some(())
-    });
+    tokio::spawn(update::run(app.clone()));
+    // po aktualizaci pokracovat tam, kde se skoncilo
+    if std::env::args().any(|a| a == "--host") && setup::installed(&app.dir) && setup::has_key(&app.dir) {
+        app.set_hosting();
+        let h = app.host.clone();
+        if std::env::args().any(|a| a == "--run") { tokio::spawn(async move { let _ = h.start().await; }); }
+        return Ok((app, format!("{url}panel")));
+    }
     Ok((app, url))
 }
 /// Uz jednou bezi? Tak jen ukaz jeho okno.
@@ -116,15 +128,18 @@ async fn already_running() -> bool {
 
 fn main() {
     let rt = tokio::runtime::Runtime::new().unwrap();
-    if rt.block_on(already_running()) { return }
+    if std::env::args().any(|a| a == "--updated") { std::thread::sleep(std::time::Duration::from_millis(1500)); }
+    else if rt.block_on(already_running()) { return }
     let headless = cfg!(not(windows)) || std::env::args().any(|a| a == "--headless");
     if headless {
         rt.block_on(async {
             let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<String>();
             let (app, url) = boot(Box::new(move |e| { let _ = tx.send(e.into()); })).await.unwrap();
             println!("{url}");
-            while let Some(e) = rx.recv().await { println!("event {e}"); if e == "quit" { break } }
+            let mut again = false;
+            while let Some(e) = rx.recv().await { println!("event {e}"); if e == "quit" { break } if e == "update" { again = true; break } }
             app.shutdown().await;
+            let _ = update::apply(&app, again);
         });
         return;
     }

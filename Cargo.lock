@@ -287,7 +287,7 @@ dependencies = [
 
 [[package]]
 name = "axis-host"
-version = "1.0.2"
+version = "1.0.3"
 dependencies = [
  "anyhow",
  "arboard",
@@ -303,11 +303,14 @@ dependencies = [
  "include_dir",
  "iroh",
  "iroh-relay",
+ "n0-error",
+ "n0-future",
  "open",
  "regex",
  "reqwest",
  "serde",
  "serde_json",
+ "sha2",
  "sysinfo",
  "tao",
  "tokio",
