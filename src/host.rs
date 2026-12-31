@@ -79,7 +79,6 @@ impl Host {
         *db = Some(child);
         for _ in 0..120 { if port_open(DB_PORT).await { break } tokio::time::sleep(Duration::from_millis(250)).await; }
         if !port_open(DB_PORT).await { bail!("Databáze nenaběhla") }
-        drop(db);
         self.sql_raw("CREATE DATABASE IF NOT EXISTS axis CHARACTER SET utf8mb4", "", false).await?;
         Ok(())
     }
@@ -173,6 +172,7 @@ impl Host {
         Ok(String::from_utf8_lossy(&o.stdout).into_owned())
     }
     pub async fn sql(&self, sql: &str) -> Result<Value> {
+        self.ensure_db().await?;
         let out = self.sql_raw(sql, "axis", false).await?;
         let un = |c: &str| {
             let (mut r, mut it) = (String::new(), c.chars());
