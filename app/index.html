@@ -198,6 +198,40 @@
   #toast i svg, #toast u { display: none; }
   #toast b { font-weight: 500; font-size: 12.5px; } #toast small { font-size: 11.5px; }
   #toast.bad i { background: #f87171; } #toast.info i { background: #8a8a8a; }
+
+  /* soubory (jako WinSCP) */
+  #files.on { padding-bottom: 10px; gap: 8px; overflow: hidden; }
+  #files > * { max-width: 1240px; }
+  .ftool { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; flex: none; }
+  .ftool button { padding: 6px 12px; font-size: 12.5px; white-space: nowrap; }
+  .ftool svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; vertical-align: -2px; }
+  .ftool .go { color: #34d399; border-color: #34d39955; }
+  .ftool .main { background: #e8e8e8; color: #111; }
+  .fcrumbs { display: flex; flex-wrap: wrap; gap: 2px; min-width: 0; }
+  .fcrumbs button { border: 0; background: none; padding: 5px 7px; color: #9a9a9a; }
+  .fcrumbs button + button::before { content: '/'; margin-right: 10px; opacity: .4; }
+  .fcrumbs button:last-child { color: #ededed; }
+  .fbox { flex: 1 1 200px; min-height: 0; overflow: auto; padding: 0 !important; user-select: none; }
+  .fbox.drop { outline: 2px dashed #34d399; outline-offset: -6px; }
+  .fr { display: grid; grid-template-columns: minmax(0, 1fr) 100px 140px; gap: 12px; padding: 5px 14px; font-size: 13px; cursor: default; }
+  .fr span { display: flex; gap: 10px; align-items: center; white-space: nowrap; overflow: hidden; color: #9a9a9a; }
+  .fr span:first-child { color: #ededed; } .fr span:nth-child(2) { justify-content: flex-end; }
+  .fr .i { width: 15px; height: 15px; flex: none; opacity: .6; } .fr.d .i, .fr.up .i { color: #e8c268; opacity: 1; }
+  .fr:hover { background: #ffffff08; } .fr.on { background: #34d39920; }
+  .fhead, .fhead:hover { position: sticky; top: 0; z-index: 1; background: #1a1a1a; border-bottom: 1px solid #2a2a2a; font-size: 12px; padding-block: 8px; }
+  .fhead span, .fhead span:first-child { color: #8f8f8f; cursor: pointer; }
+  .fstat { display: flex; gap: 8px; align-items: center; min-height: 30px; flex: none; font-size: 12px; color: #8f8f8f; }
+  .fstat button { padding: 4px 11px; font-size: 12px; margin-left: 6px; }
+  .fprog { flex: none; padding: 10px 14px !important; font-size: 12px; }
+  .fprog i { display: block; height: 4px; border-radius: 4px; background: #2a2a2a; margin-top: 7px; overflow: hidden; }
+  .fprog u { display: block; height: 100%; width: 0; background: #34d399; }
+  #fEdit { flex: none; } #fText { height: 34vh !important; }
+  [hidden] { display: none !important; }
+  /* zadost o pristup */
+  #req { position: fixed; right: 16px; bottom: 16px; z-index: 40; width: 260px; padding: 16px; display: flex; flex-direction: column; gap: 4px; background: #1b1b1b; border: 1px solid #34d39966; border-radius: 14px; box-shadow: 0 12px 34px #000a; }
+  #req small { color: #8f8f8f; font-size: 12px; } #req b { font-size: 16px; } #req em { font-style: normal; font-size: 12px; color: #34d399; letter-spacing: 1px; }
+  #req div { display: flex; gap: 8px; margin-top: 10px; } #req button { flex: 1; padding: 8px; }
+  #reqYes { background: #34d399; color: #05250f; border-color: #34d399; font-weight: 600; }
 </style>
 </head>
 <body class="norail">
@@ -332,17 +366,28 @@
   </section>
 
   <section id="files">
-    <div class="card toolbar"><div class="bar">
-      <span id="fPath" class="crumbs"></span><span class="grow"></span>
-      <button class="main" id="fNewFile">Nový soubor</button><button class="main" id="fNewDir">Nová složka</button>
-      <button class="main" id="fUp">Nahrát soubory</button><input type="file" id="fInput" multiple hidden>
-    </div></div>
-    <div class="card list" id="fList"></div>
+    <div class="ftool">
+      <button id="fBack" title="O složku výš"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      <button id="fReload" title="Načíst znovu (F5)"><svg class="i"><use href="#i-re"/></svg></button>
+      <span id="fPath" class="fcrumbs"></span><span class="grow"></span>
+      <button id="fRestart" class="go" hidden></button>
+      <button id="fNewFile">Nový soubor</button><button id="fNewDir">Nová složka</button>
+      <button id="fUpDir">Nahrát složku</button><button class="main" id="fUp">Nahrát soubory</button>
+      <input type="file" id="fInput" multiple hidden><input type="file" id="fDirInput" webkitdirectory hidden>
+    </div>
+    <div class="fbox card" id="fBox">
+      <div class="fr fhead"><span data-sort="name">Název</span><span data-sort="size">Velikost</span><span data-sort="stamp">Změněno</span></div>
+      <div id="fList"></div>
+    </div>
     <div class="card" id="fEdit" hidden>
       <div class="bar"><b id="fName"></b><span class="grow"></span><button id="fClose">Zavřít</button><button class="main" id="fSave">Uložit (Ctrl+S)</button></div>
       <textarea id="fText" spellcheck="false" wrap="off"></textarea>
     </div>
-    <p class="hint">Přetáhni sem soubory nebo celé složky. Smazané věci jdou do koše (runtime/trash).</p>
+    <div class="fstat">
+      <span id="fInfo"></span><span class="grow"></span>
+      <span id="fSel" hidden><button id="fDown">Stáhnout</button><button id="fRen">Přejmenovat (F2)</button><button id="fDel">Smazat (Del)</button></span>
+    </div>
+    <div class="fprog card" id="fProg" hidden><b id="fProgText"></b><i><u id="fProgBar"></u></i></div>
   </section>
 
   <section id="dbt">
@@ -362,12 +407,13 @@
         <label class="field">Admini<textarea id="aAdmins" rows="5" placeholder="Discord ID, fivem:123 nebo license:…  (jedno na řádek)"></textarea></label>
         <label class="field">Whitelist<textarea id="aAllow" rows="5" placeholder="Discord ID, fivem:123 nebo license:…  (jedno na řádek)"></textarea></label>
       </div>
+      <label class="field">Discord přihlášení do panelu (nepovinné)<input id="aApp" maxlength="21" placeholder="Client ID tvojí Discord aplikace"><small>discord.com/developers → New Application → OAuth2: zkopíruj Client ID a do Redirects přidej <b id="aRedirect"></b></small></label>
       <div class="foot"><button class="save" id="aSave">Uložit změny</button></div>
     </div>
     <div class="card">
-      <h2><svg class="i"><use href="#i-users"/></svg>Účty do panelu</h2>
-      <div id="aUsers"></div>
-      <p class="hint">Kamarád se přihlásí bez hesla: přidej ho mezi adminy, ve hře napíše do F8 <b>panel</b>.<br>Účet se jménem a heslem je jen záloha. Zvací kód (platí jednou): <b id="aInvite"></b></p>
+      <h2><svg class="i"><use href="#i-users"/></svg>Kdo má přístup do panelu</h2>
+      <div id="aDevices"></div>
+      <p class="hint">Kamarád spustí AXIS, dá <b>Připojit se</b> a hostitel ho potvrdí. Hesla nejsou.</p>
     </div>
   </section>
 
@@ -456,8 +502,12 @@ function show(tab) {
   if (tab === 'dash') drawCharts();
 }
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => show(b.dataset.tab));
+// kdo je pripojeny na dalku, panel hostiteli nevypina, jen si zavre okno
+const remote = !['127.0.0.1', 'localhost'].includes(location.hostname);
+if (remote) { const x = document.querySelector('[data-power=exit]'); x.lastChild.textContent = 'Zavřít okno'; x.hidden = !host; }
 document.querySelectorAll('[data-power]').forEach(b => b.onclick = async () => {
   const a = b.dataset.power;
+  if (a === 'exit' && remote) return host && host.postMessage('close');
   const q = { stop: 'Vypnout server?', restart: 'Restartovat server?', exit: 'Ukončit panel? Server se vypne.' }[a];
   if (!q || await ask(q)) { await act('/api/power', { action: a }); if (a === 'exit' && host) setTimeout(() => host.postMessage('close'), 900); }
 });
@@ -683,6 +733,7 @@ async function tick() {
     booting = s.state !== 'on' || s.uptime < 30 || (s.uptime < 180 && Date.now() - countAt < 10000);
     if (wasBooting !== booting) drawIssues();
     hero(s.state, s.errCount || 0);
+    drawRequests([].concat(s.requests || []));
     $('auto').checked = !!s.auto;
     const pl = [].concat(s.plist || []), pbox = $('plist'); $('pCount').textContent = pl.length; hasPlayers = pl.length > 0; rail(); pbox.textContent = '';
     if (!pl.length) pbox.append(el('div', 'none', 'Nikdo není připojený'));
@@ -701,25 +752,84 @@ let dir = '', openFile = null, fileDirty = false;
 const join = (a, b) => a ? a + '/' + b : b;
 const q = encodeURIComponent;
 async function fail(j) { if (j && j.msg) toast(j.msg); return j; }
+let files = [], sel = new Set(), lastSel = -1, sortBy = 'name', sortDir = 1, resHere = '';
+const size = n => n < 1024 ? n + ' B' : n < 1048576 ? Math.round(n / 1024) + ' kB' : n < 1073741824 ? (n / 1048576).toFixed(1) + ' MB' : (n / 1073741824).toFixed(2) + ' GB';
+const goDir = p => { dir = p; sel.clear(); lastSel = -1; loadFiles(); };
+const up = () => goDir(dir.split('/').slice(0, -1).join('/'));
 async function loadFiles() {
-  const j = await api('/api/files?p=' + q(dir)); if (!j.list) return fail(j);
+  const j = await api('/api/files?p=' + q(dir)); if (!j.list) { if (dir) return goDir(''); return fail(j); }
+  files = [].concat(j.list); resHere = j.res || '';
+  sel = new Set([...sel].filter(n => files.some(f => f.name === n)));
   const crumbs = $('fPath'); crumbs.textContent = '';
-  const go = p => () => { dir = p; loadFiles(); };
-  const root = el('button', '', 'skripty'); root.onclick = go(''); crumbs.append(root);
-  dir.split('/').filter(Boolean).forEach((part, i, all) => { const b = el('button', '', part); b.onclick = go(all.slice(0, i + 1).join('/')); crumbs.append(b); });
-  const box = $('fList'); box.textContent = '';
-  const list = [].concat(j.list).sort((a, b) => b.dir - a.dir || a.name.localeCompare(b.name));
-  for (const f of list) {
-    const row = el('div', 'frow'), name = el('a', f.dir ? 'd' : ''), path = join(dir, f.name);
-    name.innerHTML = icon(f.dir ? 'folder' : 'doc'); name.append(f.name);
-    name.onclick = () => f.dir ? (dir = path, loadFiles()) : editFile(path);
-    const ren = el('button', '', 'Přejmenovat'), del = el('button', '', 'Smazat');
-    ren.onclick = async () => { const n = await askText('Nové jméno', f.name); if (n && n !== f.name) { await act('/api/fs', { action: 'rename', p: path, to: join(dir, n) }); loadFiles(); } };
-    del.onclick = async () => { if (await ask('Smazat ' + f.name + '? Půjde do koše.')) { await act('/api/fs', { action: 'delete', p: path }); loadFiles(); } };
-    row.append(name, el('small', '', f.dir ? '' : Math.ceil(f.size / 1024) + ' kB'), ren, del); box.append(row);
-  }
-  if (!list.length) box.append(el('div', 'empty', 'Prázdná složka'));
+  const crumb = (label, p) => { const b = el('button', '', label); b.onclick = () => goDir(p); crumbs.append(b); };
+  crumb('resources', '');
+  dir.split('/').filter(Boolean).forEach((part, i, all) => crumb(part, all.slice(0, i + 1).join('/')));
+  $('fRestart').hidden = !resHere; $('fRestart').textContent = '↻ Restart ' + resHere;
+  $('fBack').disabled = !dir;
+  drawFiles();
 }
+function sorted() {
+  return [...files].sort((a, b) => b.dir - a.dir || sortDir * (sortBy === 'name' ? a.name.localeCompare(b.name) : a[sortBy] - b[sortBy]));
+}
+function drawFiles() {
+  const box = $('fList'), list = sorted(); box.textContent = '';
+  if (dir) { const r = el('div', 'fr up'); r.innerHTML = '<span>' + icon('folder') + '..</span><span></span><span></span>'; r.ondblclick = up; box.append(r); }
+  const rows = list.map((f, i) => {
+    const r = el('div', 'fr' + (sel.has(f.name) ? ' on' : '') + (f.dir ? ' d' : ''));
+    const name = el('span'); name.innerHTML = icon(f.dir ? 'folder' : 'doc'); name.append(f.name);
+    r.append(name, el('span', '', f.dir ? '' : size(f.size)), el('span', '', f.time));
+    r.onclick = e => {
+      if (e.shiftKey && lastSel >= 0) { for (let k = Math.min(i, lastSel); k <= Math.max(i, lastSel); k++) sel.add(list[k].name); }
+      else if (e.ctrlKey || e.metaKey) { sel.has(f.name) ? sel.delete(f.name) : sel.add(f.name); lastSel = i; }
+      else { sel = new Set([f.name]); lastSel = i; }
+      rows.forEach((c, k) => c.classList.toggle('on', sel.has(list[k].name)));
+      drawStatus();
+    };
+    r.ondblclick = () => f.dir ? goDir(join(dir, f.name)) : editFile(join(dir, f.name));
+    box.append(r); return r;
+  });
+  if (!list.length && !dir) box.append(el('div', 'empty', 'Přetáhni sem složky se skripty'));
+  drawStatus();
+}
+function drawStatus() {
+  const picked = files.filter(f => sel.has(f.name));
+  $('fInfo').textContent = picked.length ? 'Vybráno: ' + picked.length + ' · ' + size(picked.reduce((a, f) => a + f.size, 0)) : 'Složek: ' + files.filter(f => f.dir).length + ' · souborů: ' + files.filter(f => !f.dir).length;
+  $('fSel').hidden = !picked.length;
+  $('fRen').hidden = picked.length !== 1; $('fDown').hidden = !picked.some(f => !f.dir);
+}
+async function renameSel() {
+  if (sel.size !== 1) return;
+  const [name] = sel, n = await askText('Nové jméno', name);
+  if (n && n !== name) { await act('/api/fs', { action: 'rename', p: join(dir, name), to: join(dir, n) }); sel = new Set([n]); loadFiles(); }
+}
+async function deleteSel() {
+  const names = [...sel], at = dir; if (!names.length) return;
+  if (!await ask('Smazat ' + (names.length === 1 ? names[0] : names.length + ' položek') + '? Půjde do koše.')) return;
+  for (const n of names) await act('/api/fs', { action: 'delete', p: join(at, n) });
+  sel.clear(); loadFiles();
+}
+async function downloadSel() {
+  for (const f of files.filter(f => !f.dir && sel.has(f.name))) {
+    const r = await fetch('/api/raw?p=' + q(join(dir, f.name)), { headers: { 'X-Token': TOKEN } });
+    if (!r.ok) { toast('Nejde stáhnout ' + f.name); continue; }
+    const a = el('a'); a.href = URL.createObjectURL(await r.blob()); a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+}
+$('fBack').onclick = up;
+$('fReload').onclick = loadFiles;
+$('fRen').onclick = renameSel; $('fDel').onclick = deleteSel; $('fDown').onclick = downloadSel;
+$('fRestart').onclick = () => act('/api/res', { name: resHere, action: 'restart' });
+document.querySelectorAll('[data-sort]').forEach(h => h.onclick = () => { sortDir = sortBy === h.dataset.sort ? -sortDir : 1; sortBy = h.dataset.sort; drawFiles(); });
+addEventListener('keydown', e => {
+  if (!$('files').classList.contains('on') || e.target.matches('input,textarea') || $('ask').open) return;
+  const one = sel.size === 1 && files.find(f => sel.has(f.name));
+  if (e.key === 'Delete') deleteSel();
+  else if (e.key === 'F2') renameSel();
+  else if (e.key === 'F5') { e.preventDefault(); loadFiles(); }
+  else if (e.key === 'Backspace' && dir) { e.preventDefault(); up(); }
+  else if (e.key === 'Enter' && one) { e.preventDefault(); one.dir ? goDir(join(dir, one.name)) : editFile(join(dir, one.name)); }
+  else if ((e.ctrlKey || e.metaKey) && e.key === 'a') { e.preventDefault(); sel = new Set(files.map(f => f.name)); drawFiles(); }
+});
 async function editFile(path) {
   if (fileDirty && !await ask('Zahodit neuložené změny?')) return;
   if (!/\.(lua|js|json|html|css|cfg|txt|md|sql|xml|meta|yml|ini)$/i.test(path)) return toast('Tenhle typ souboru se tu upravit nedá');
@@ -733,25 +843,45 @@ $('fClose').onclick = async () => { if (fileDirty && !await ask('Zahodit neulož
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 's' && $('files').classList.contains('on')) { e.preventDefault(); saveFile(); } });
 $('fNewDir').onclick = async () => { const n = await askText('Jméno složky'); if (n) { await act('/api/fs', { action: 'mkdir', p: join(dir, n) }); loadFiles(); } };
 $('fNewFile').onclick = async () => { const n = await askText('Jméno souboru'); if (n) { await act('/api/file', { p: join(dir, n), text: '' }); await loadFiles(); editFile(join(dir, n)); } };
-async function upload(files) {
-  let done = 0;
-  for (const [path, file] of files) {
-    if (file.size > 50 * 1048576) { toast(path + ' je větší než 50 MB'); continue; }
-    const data = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(',')[1] || ''); f.readAsDataURL(file); });
-    const j = await api('/api/upload', { p: join(dir, path), data }); if (j.ok) done++; else fail(j);
-    toast('Nahrávám ' + done + ' / ' + files.length);
-  }
-  toast('Nahráno: ' + done); loadFiles();
+let uploading = false;
+async function upload(list) {
+  if (!list.length) return;
+  if (uploading) return toast('Počkej, až se dokončí nahrávání');
+  uploading = true;
+  const base = dir, total = list.reduce((a, [, f]) => a + f.size, 0), sent = new Array(list.length).fill(0), started = Date.now();
+  let next = 0, done = 0; const bad = [];
+  $('fProg').hidden = false;
+  const draw = () => {
+    const bytes = sent.reduce((a, b) => a + b, 0), speed = bytes / Math.max(0.2, (Date.now() - started) / 1000);
+    $('fProgText').textContent = done + ' / ' + list.length + ' · ' + size(bytes) + ' z ' + size(total) + ' · ' + size(Math.round(speed)) + '/s';
+    $('fProgBar').style.width = Math.min(100, bytes / (total || 1) * 100) + '%';
+  };
+  const send = i => new Promise(ok => {
+    const [path, file] = list[i], x = new XMLHttpRequest();
+    x.open('POST', '/api/upload?p=' + q(join(base, path))); x.setRequestHeader('X-Token', TOKEN);
+    x.upload.onprogress = e => { sent[i] = e.loaded; draw(); };
+    x.onload = () => { if (x.status === 200) { sent[i] = file.size; done++; } else bad.push(path); draw(); ok(); };
+    x.onerror = () => { bad.push(path); ok(); };
+    x.send(file);
+  });
+  // nekolik souboru najednou, at male skripty nezdrzuje cekani na odpoved
+  await Promise.all(Array.from({ length: 6 }, async () => { while (next < list.length) await send(next++); }));
+  uploading = false; $('fProg').hidden = true;
+  toast(bad.length ? 'Chyba: nenahrálo se ' + bad.length + ' (' + bad[0] + ')' : 'Nahráno: ' + done + ' (' + size(total) + ')');
+  loadFiles();
 }
 $('fUp').onclick = () => $('fInput').click();
-$('fInput').onchange = () => { upload([...$('fInput').files].map(f => [f.name, f])); };
+$('fUpDir').onclick = () => $('fDirInput').click();
+$('fInput').onchange = () => { upload([...$('fInput').files].map(f => [f.name, f])); $('fInput').value = ''; };
+$('fDirInput').onchange = () => { upload([...$('fDirInput').files].map(f => [f.webkitRelativePath || f.name, f])); $('fDirInput').value = ''; };
 async function walk(entry, prefix, out) {
   if (entry.isFile) out.push([prefix + entry.name, await new Promise((ok, no) => entry.file(ok, no))]);
   else { const r = entry.createReader(); for (;;) { const part = await new Promise((ok, no) => r.readEntries(ok, no)); if (!part.length) break; for (const e of part) await walk(e, prefix + entry.name + '/', out); } }
 }
-$('files').ondragover = e => e.preventDefault();
+$('files').ondragover = e => { e.preventDefault(); $('fBox').classList.add('drop'); };
+$('files').ondragleave = e => { if (!$('files').contains(e.relatedTarget)) $('fBox').classList.remove('drop'); };
 $('files').ondrop = async e => {
-  e.preventDefault();
+  e.preventDefault(); $('fBox').classList.remove('drop');
   const entries = [...e.dataTransfer.items].map(i => i.webkitGetAsEntry()).filter(Boolean), out = [];
   for (const en of entries) await walk(en, '', out);
   upload(out);
@@ -804,15 +934,27 @@ async function loadAccess() {
   const a = await api('/api/access'); if (!a.mode) return fail(a);
   mode = a.mode; drawMode(); $('aNote').value = a.note || ''; $('aTitle').value = a.title || '';
   $('aAdmins').value = [].concat(a.admins || []).join('\n'); $('aAllow').value = [].concat(a.allow || []).join('\n');
-  $('aInvite').textContent = a.invite;
-  const box = $('aUsers'); box.textContent = '';
-  for (const u of [].concat(a.users || [])) {
-    const row = el('div', 'frow'); row.append(el('a', '', u + (u === a.me ? ' (ty)' : '')));
-    if (u !== a.me) { const d = el('button', '', 'Smazat účet'); d.onclick = async () => { if (await ask('Smazat účet ' + u + '?')) { await act('/api/users/delete', { name: u }); loadAccess(); } }; row.append(d); }
+  $('aApp').value = a.discordApp || '';
+  $('aRedirect').textContent = ['127.0.0.1', 'localhost'].includes(location.hostname) ? 'http://TVOJE-TAILSCALE-IP:' + location.port + '/' : location.origin + '/';
+  const box = $('aDevices'); box.textContent = '';
+  for (const d of [].concat(a.devices || [])) {
+    const row = el('div', 'frow'); row.append(el('a', '', d.name), el('small', '', d.added + ' · ' + d.how));
+    if (a.host) { const b = el('button', '', 'Odebrat'); b.onclick = async () => { if (await ask('Odebrat přístup pro ' + d.name + '?')) { await act('/api/devices/delete', { id: d.id }); loadAccess(); } }; row.append(b); }
     box.append(row);
   }
+  if (!box.children.length) box.append(el('div', 'hint', 'Zatím jen hostitel'));
 }
-$('aSave').onclick = () => act('/api/access', { title: $('aTitle').value, mode, note: $('aNote').value, admins: lines('aAdmins'), allow: lines('aAllow') });
+$('aSave').onclick = () => act('/api/access', { title: $('aTitle').value, mode, note: $('aNote').value, admins: lines('aAdmins'), allow: lines('aAllow'), discordApp: $('aApp').value });
+</script>
+<div id="req" hidden><small>Chce se připojit do panelu</small><b id="reqName"></b><em id="reqMatch"></em><div><button id="reqNo">Odmítnout</button><button id="reqYes">Povolit</button></div></div>
+<script>
+let reqNow = null;
+function drawRequests(list) {
+  reqNow = list.find(r => r && r.match) || null; $('req').hidden = !reqNow;
+  if (reqNow) { $('reqName').textContent = reqNow.name; $('reqMatch').textContent = 'kód ' + reqNow.match; }
+}
+const answer = async allow => { const r = reqNow; if (!r) return; $('req').hidden = true; await act('/api/requests', { match: r.match, allow }); if ($('acc').classList.contains('on')) setTimeout(loadAccess, 2500); };
+$('reqYes').onclick = () => answer(true); $('reqNo').onclick = () => answer(false);
 </script>
 </body>
 </html>

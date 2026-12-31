@@ -1,57 +1,108 @@
-<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AXIS panel</title>
-<style>body{margin:0;height:100vh;display:grid;place-items:center;background:#141414;color:#e8e8e8;font:14px 'Segoe UI',sans-serif}
-form{width:300px;background:#101010;border:1px solid #262626;border-radius:14px;padding:28px;display:flex;flex-direction:column;gap:12px;text-align:center}
-img{width:64px;margin:0 auto}input,button{padding:11px;border-radius:9px;border:1px solid #2c2c2c;background:#171717;color:inherit;font:inherit}
-button{background:#e8e8e8;color:#111;cursor:pointer;font-weight:600}a{cursor:pointer;opacity:.7;font-size:12px}#err{color:#ff8b8f;min-height:18px;font-size:12px}  #win { position: fixed; top: 10px; right: 12px; z-index: 20; display: flex; gap: 2px; }
-  #win button { width: 34px; height: 30px; padding: 0; background: none; border: 0; border-radius: 9px; color: #8f8f8f; cursor: pointer; display: grid; place-items: center; }
-  #win button:hover:not(:disabled) { background: #262626; color: #fff; }
-  #win button[data-win=close]:hover:not(:disabled) { background: #f87171; color: #1c0606; }
+<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AXIS</title>
+<style>
+  * { box-sizing: border-box; } [hidden] { display: none !important; }
+  body { margin: 0; height: 100vh; display: grid; place-items: center; background: #0b0b0b; color: #ededed; font: 14px 'Segoe UI', sans-serif; }
+  main { width: 340px; background: #121212; border: 1px solid #262626; border-radius: 18px; padding: 34px 30px 24px; display: flex; flex-direction: column; gap: 12px; text-align: center; }
+  img { width: 72px; margin: 0 auto; } h1 { margin: 0; font-size: 17px; font-weight: 600; } p { margin: 0 0 6px; font-size: 12.5px; color: #8f8f8f; line-height: 1.6; } p b { color: #ededed; }
+  input, button { width: 100%; padding: 12px; border-radius: 11px; border: 1px solid #2a2a2a; background: #171717; color: inherit; font: inherit; text-align: center; }
+  input:focus { outline: 0; border-color: #34d39988; }
+  button { cursor: pointer; } button:hover { border-color: #34d399; }
+  .main { background: #ededed; border-color: #ededed; color: #101010; font-weight: 600; }
+  .dc { background: #5865f2; border-color: #5865f2; color: #fff; font-weight: 600; }
+  a { cursor: pointer; color: #8f8f8f; font-size: 12px; } a:hover { color: #ededed; }
+  #err { color: #f87171; font-size: 12px; min-height: 16px; }
+  #code { letter-spacing: 4px; text-transform: uppercase; font-size: 17px; }
+  #match { font-size: 34px; letter-spacing: 8px; color: #34d399; font-weight: 600; }
+  #win { position: fixed; top: 10px; right: 12px; display: flex; gap: 2px; }
+  #win button { width: 34px; height: 30px; padding: 0; background: none; border: 0; border-radius: 9px; color: #8f8f8f; display: grid; place-items: center; }
+  #win button:hover { background: #262626; color: #fff; } #win button[data-win=close]:hover { background: #f87171; color: #1c0606; }
   #win svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; }
-  [hidden] { display: none !important; } p { margin: 0; font-size: 12px; color: #9a9a9a; line-height: 1.6; } p b { color: #e8e8e8; }
-  #code { text-align: center; letter-spacing: 4px; text-transform: uppercase; font-size: 18px; }
 </style></head>
-<body><form id="f"><img src="logo.png" alt=""><b id="t">Přihlášení</b>
-<p id="help">Ve hře otevři <b>F8</b>, napiš <b>panel</b> a opiš kód sem.</p>
-<input id="code" placeholder="Kód ze hry" maxlength="9" autocomplete="one-time-code" spellcheck="false">
-<input id="name" placeholder="Jméno" autocomplete="username" hidden><input id="pass" type="password" placeholder="Heslo" autocomplete="current-password" hidden>
-<input id="invite" placeholder="Zvací kód" hidden><div id="err"></div><button id="go">Přihlásit</button><a id="alt">Přihlásit jménem a heslem</a><a id="sw" hidden>Vytvořit účet</a></form>
+<body>
+<main>
+  <img src="logo.png" alt="">
+  <form id="vAsk">
+    <h1>Připojení k hostingu</h1>
+    <p>Napiš svoje jméno. Hostitel tě v panelu potvrdí a příště už to půjde samo.</p>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <input id="name" placeholder="Tvoje jméno" maxlength="24" autocomplete="nickname">
+      <button class="main">Požádat o přístup</button>
+      <button type="button" class="dc" id="dc" hidden>Přihlásit přes Discord</button>
+      <a id="toCode">Mám kód ze hry (CFX)</a>
+    </div>
+  </form>
+  <div id="vWait" hidden>
+    <h1>Čekám na hostitele</h1>
+    <p>Ať v panelu klikne na <b>Povolit</b>. Měl by vidět tenhle kód:</p>
+    <div id="match"></div>
+    <p style="margin-top:12px"><a id="cancel">Zrušit</a></p>
+  </div>
+  <form id="vCode" hidden>
+    <h1>Kód ze hry</h1>
+    <p>Jsi-li admin na serveru, otevři ve hře <b>F8</b> a napiš <b>panel</b>.</p>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <input id="code" placeholder="KÓD" maxlength="9" autocomplete="one-time-code" spellcheck="false">
+      <button class="main">Přihlásit</button>
+      <a id="toAsk">Zpět</a>
+    </div>
+  </form>
+  <div id="err"></div>
+</main>
 <div id="win" hidden>
   <button data-win="min" title="Minimalizovat"><svg viewBox="0 0 12 12"><path d="M2 6.5h8"/></svg></button>
   <button data-win="max" title="Maximalizovat"><svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" rx="1.5"/></svg></button>
-  <button data-win="close" title="Zavřít okno (server běží dál)"><svg viewBox="0 0 12 12"><path d="m3 3 6 6M9 3 3 9"/></svg></button>
+  <button data-win="close" title="Zavřít"><svg viewBox="0 0 12 12"><path d="m3 3 6 6M9 3 3 9"/></svg></button>
 </div>
 <script>
-// vlastni okno bez horni listy
 const host = window.chrome && window.chrome.webview;
 if (host) {
-  document.body.classList.add('app'); document.getElementById('win').hidden = false;
+  document.getElementById('win').hidden = false;
   document.querySelectorAll('[data-win]').forEach(b => b.onclick = () => host.postMessage(b.dataset.win));
-  addEventListener('mousedown', e => {
-    if (e.button !== 0 || e.target.closest('button,input,a,form')) return;
-    if (e.clientY < 62) host.postMessage(e.detail === 2 ? 'max' : 'drag');
-  });
+  addEventListener('mousedown', e => { if (e.button === 0 && !e.target.closest('button,input,a,main') && e.clientY < 62) host.postMessage(e.detail === 2 ? 'max' : 'drag'); });
 }
-const $ = id => document.getElementById(id);
-let way = 'code', reg = false;
-function draw() {
-  const code = way === 'code';
-  $('t').textContent = reg ? 'Nový účet' : 'Přihlášení';
-  $('help').hidden = !code; $('code').hidden = !code;
-  $('name').hidden = code; $('pass').hidden = code;
-  $('invite').hidden = code || !reg;
-  $('go').textContent = reg ? 'Vytvořit účet' : 'Přihlásit';
-  $('alt').textContent = code ? 'Přihlásit jménem a heslem' : 'Přihlásit kódem ze hry';
-  $('sw').hidden = code; $('sw').textContent = reg ? 'Už účet mám' : 'Vytvořit účet';
+const $ = id => document.getElementById(id), discordApp = '__DISCORD__';
+let timer = null;
+const view = v => { for (const x of ['vAsk', 'vWait', 'vCode']) $(x).hidden = x !== v; $('err').textContent = ''; };
+async function post(url, body) {
+  try { const r = await fetch(url, { method: 'POST', body: JSON.stringify(body) }); return await r.json(); }
+  catch { return { error: 'Hostitel neodpovídá' }; }
 }
-$('alt').onclick = () => { way = way === 'code' ? 'pass' : 'code'; reg = false; $('err').textContent = ''; draw(); };
-$('sw').onclick = () => { reg = !reg; draw(); };
-$('f').onsubmit = async e => {
+function stop() { clearTimeout(timer); timer = null; }
+$('toCode').onclick = () => { view('vCode'); $('code').focus(); };
+$('toAsk').onclick = () => view('vAsk');
+$('cancel').onclick = () => { stop(); view('vAsk'); };
+$('vCode').onsubmit = async e => {
   e.preventDefault();
-  const url = way === 'code' ? '/auth/code' : reg ? '/auth/register' : '/auth/login';
-  try {
-    const r = await fetch(url, { method: 'POST', body: JSON.stringify({ code: $('code').value, name: $('name').value, pass: $('pass').value, invite: $('invite').value }) });
-    const j = await r.json(); if (j.ok) location.reload(); else $('err').textContent = j.error;
-  } catch { $('err').textContent = 'Panel neodpovídá'; }
+  const j = await post('/auth/code', { code: $('code').value });
+  if (j.ok) location.reload(); else $('err').textContent = j.error;
 };
-draw();
-</script></body></html>
+$('vAsk').onsubmit = async e => {
+  e.preventDefault();
+  const j = await post('/auth/request', { name: $('name').value });
+  if (!j.rid) { $('err').textContent = j.error; return; }
+  view('vWait'); $('match').textContent = j.match;
+  const poll = async () => {
+    const s = await post('/auth/poll', { rid: j.rid });
+    if ($('vWait').hidden) return;
+    if (s.state === 'ok') return location.reload();
+    if (s.state === 'no' || s.state === 'gone') { view('vAsk'); $('err').textContent = s.state === 'no' ? 'Hostitel žádost odmítl' : 'Žádost vypršela, zkus to znovu'; return; }
+    timer = setTimeout(poll, 1500);
+  };
+  stop(); poll();
+};
+// Discord: jen kdyz hostitel vyplnil Client ID
+if (discordApp) {
+  $('dc').hidden = false;
+  $('dc').onclick = () => {
+    const state = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    sessionStorage.axisState = state;
+    location.href = 'https://discord.com/oauth2/authorize?response_type=token&scope=identify&client_id=' + discordApp + '&state=' + state + '&redirect_uri=' + encodeURIComponent(location.origin + '/');
+  };
+  const back = new URLSearchParams(location.hash.slice(1));
+  if (back.get('access_token')) {
+    history.replaceState(null, '', '/');
+    if (back.get('state') === sessionStorage.axisState) post('/auth/discord', { token: back.get('access_token') }).then(j => { if (j.ok) location.reload(); else $('err').textContent = j.error; });
+  }
+}
+</script>
+</body></html>

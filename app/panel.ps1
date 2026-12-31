@@ -426,25 +426,23 @@ function Invoke-Request($ctx) {
     # cizi web v prohlizeci nesmi nic posilat
     $origin = $req.Headers['Origin']
     if ($origin -and $origin -ne "http://$($req.UserHostName)") { Send-Json $ctx @{ error = 'origin' } 403; return }
+    # nahravani souboru cte telo po kouscich, ne jako JSON
+    if ($req.HttpMethod -eq 'POST' -and $path -eq '/api/upload') {
+        if (-not (Get-Session $ctx) -or $req.Headers['X-Token'] -ne $Token) { Send-Json $ctx @{ error = 'token' } 403; return }
+        Start-Upload $ctx; return
+    }
     $body = $null
     if ($req.HttpMethod -eq 'POST') {
-        if ($req.ContentLength64 -gt 70MB) { Send-Json $ctx @{ msg = 'Soubor je moc velký (max 50 MB)' } 413; return }
+        if ($req.ContentLength64 -gt 5MB) { Send-Json $ctx @{ msg = 'Moc velký požadavek' } 413; return }
         $r = New-Object IO.StreamReader($req.InputStream, $Utf8)
         $body = $r.ReadToEnd() | ConvertFrom-Json
     }
-    if ($req.HttpMethod -eq 'POST' -and $path -in '/auth/login', '/auth/register', '/auth/code') { Invoke-Auth $ctx $path $body; return }
-    $session = Get-Session $req
+    if ($req.HttpMethod -eq 'POST' -and $path -like '/auth/*') { Invoke-Auth $ctx $path $body; return }
+    $session = Get-Session $ctx
     if ($path -eq '/') {
-        # hostitel u vlastniho PC se neprihlasuje
-        if (-not $session -and [Net.IPAddress]::IsLoopback($req.RemoteEndPoint.Address)) {
-            New-Session $ctx 'Hostitel' @()
-            $session = @{ name = 'Hostitel' }
-        }
+        if (-not $session) { $session = Resume-Session $ctx }
         if ($session) { $page = [IO.File]::ReadAllText([IO.Path]::Combine($PanelDir, 'index.html')).Replace('__TOKEN__', $Token) }
-        else {
-            $first = @((Get-Accounts).users).Count -eq 0
-            $page = [IO.File]::ReadAllText([IO.Path]::Combine($PanelDir, 'login.html')).Replace('__FIRST__', "$first".ToLower())
-        }
+        else { $page = [IO.File]::ReadAllText([IO.Path]::Combine($PanelDir, 'login.html')).Replace('__DISCORD__', (Get-Access).discordApp) }
         Send-Response $ctx 200 'text/html; charset=utf-8' $Utf8.GetBytes($page); return
     }
     if ($path -eq '/manifest.json') {
@@ -466,7 +464,8 @@ function Invoke-Request($ctx) {
             $state = 'off'; if (Is-Running) { $state = if ($S.stopAt) { 'stopping' } elseif ($S.running.Count) { 'on' } else { 'starting' } }
             Send-Json $ctx @{ state = $state; cpu = $S.cpu; ram = $ram; dbRam = $dbRam; uptime = $up; players = $S.players; hitches = $Hitches.Count
                               pcTotal = $S.pcTotal; pcUsed = $S.pcUsed; ver = 2; f8Ver = $F8v.n; errVer = $E.ver; errCount = @($Errs.Values | Where-Object { $_.level -eq 'err' }).Count; running = @($S.running); auto = $W.auto; plist = @($script:PList)
-                              log = @($Log | Where-Object { $_.i -gt $since }); seq = $script:Seq }
+                              log = @($Log | Where-Object { $_.i -gt $since }); seq = $script:Seq
+                              requests = @(if ($session.local) { Get-Pending }) }
         }
         'GET /api/resources' { Send-Json $ctx @{ list = @(Get-Resources | ForEach-Object { @{ name = $_.name; cat = $_.cat; ver = $_.ver; author = $_.author; desc = $_.desc; miss = @($_.miss); warn = @($_.warn) } }) } }
         'GET /api/errors' { Send-Json $ctx @{ list = @($Errs.Values | ForEach-Object { @{ script = $_.script; msg = $_.msg; level = $_.level; src = $_.src; count = $_.count; time = $_.time; detail = @($_.detail) } }) } }
@@ -489,7 +488,7 @@ function Invoke-Request($ctx) {
                 'start'   { Start-Server }
                 'stop'    { $S.restart = $false; Stop-Server }
                 'restart' { if (Is-Running) { $S.restart = $true; Stop-Server } else { Start-Server } }
-                'exit'    { $S.exit = $true; 'Panel se zavírá' }
+                'exit'    { if ($session.local) { $S.exit = $true; 'Panel se zavírá' } else { 'Panel může ukončit jen hostitel' } }
                 default   { 'Neznámá akce' }
             }
             Send-Json $ctx @{ msg = "$msg" }
@@ -498,7 +497,7 @@ function Invoke-Request($ctx) {
             if ($body.name -notmatch '^[\w\-\.]+$') { Send-Json $ctx @{ msg = 'Špatný název' } 400; return }
             $msg = switch ($body.action) {
                 'start'   { [void](Send-Command 'refresh'); Send-Command "ensure $($body.name)" }
-                'restart' { Send-Command "restart $($body.name)" }
+                'restart' { [void](Send-Command 'refresh'); Send-Command "restart $($body.name)" }
                 'stop'    { Send-Command "stop $($body.name)" }
                 default   { 'Neznámá akce' }
             }
@@ -565,7 +564,8 @@ $next = $listener.GetContextAsync()
 try {
     while (-not $S.exit) {
         try { Update-State } catch { Add-Log "panel chyba: $($_.Exception.Message)" }
-        if ($next.Wait(50)) {
+        try { Complete-Uploads } catch { Add-Log "panel chyba: $($_.Exception.Message)" }
+        if ($next.Wait($(if ($Uploads.Count) { 3 } else { 50 }))) {
             $ctx = $next.Result
             $next = $listener.GetContextAsync()
             try { Invoke-Request $ctx } catch { try { Send-Json $ctx @{ msg = "Chyba: $($_.Exception.Message)" } 500 } catch { } }

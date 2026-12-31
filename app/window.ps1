@@ -94,15 +94,21 @@ public class AxisWindow : Form
         web.CoreWebView2.NavigationCompleted += Loaded_;
     }
 
+    static bool IsDiscord(Uri u) { return u.Host == "discord.com" || u.Host.EndsWith(".discord.com"); }
+
     // okno ukazuje jen panel
     void Navigating(object sender, CoreWebView2NavigationStartingEventArgs e)
     {
         Uri u;
-        if (Uri.TryCreate(e.Uri, UriKind.Absolute, out u) && u.Scheme != "data" && u.Authority != home.Authority) e.Cancel = true;
+        // jen panel a prihlaseni pres Discord
+        if (Uri.TryCreate(e.Uri, UriKind.Absolute, out u) && u.Scheme != "data" && u.Authority != home.Authority && !(u.Scheme == "https" && IsDiscord(u))) e.Cancel = true;
     }
     // kdyz panel neodpovida, at jde okno porad zavrit
     void Loaded_(object sender, CoreWebView2NavigationCompletedEventArgs e)
     {
+        // na strance Discordu neni nase okenni tlacitko, pridame cestu zpet
+        if (web.Source != null && IsDiscord(web.Source))
+            web.CoreWebView2.ExecuteScriptAsync("if(!document.getElementById('axisBack')){var a=document.createElement('a');a.id='axisBack';a.textContent='\\u2190 Zp\\u011bt do AXIS';a.href='" + home.AbsoluteUri + "';a.style.cssText='position:fixed;left:14px;top:14px;z-index:999999;background:#111;color:#fff;padding:9px 14px;border-radius:10px;font:13px Segoe UI;text-decoration:none';document.body.appendChild(a)}");
         if (e.IsSuccess) return;
         web.CoreWebView2.NavigateToString("<meta charset='utf-8'><body style='margin:0;height:100vh;display:grid;place-items:center;background:#141414;color:#e8e8e8;font:15px Segoe UI;text-align:center'><div>Panel neodpov\u00edd\u00e1.<br><br>" +
             "<a style='color:#34d399;margin-right:18px' href='" + home.AbsoluteUri + "'>Zkusit znovu</a>" +
