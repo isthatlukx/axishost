@@ -1,0 +1,19 @@
+name: build
+on:
+  push:
+    branches: [axis-host-app]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: windows-latest
+    steps:
+      - shell: pwsh
+        run: |
+          cargo --version
+          Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction SilentlyContinue | Select-Object pv
+          $v = Invoke-RestMethod 'https://changelogs-live.fivem.net/api/changelog/versions/win32/server'
+          $v | ConvertTo-Json
+          $m = Invoke-RestMethod 'https://downloads.mariadb.org/rest-api/mariadb/11.4/latest/'
+          $m | ConvertTo-Json -Depth 8 | Select-String 'winx64' 
+          Get-MpComputerStatus | Select-Object AntivirusEnabled, RealTimeProtectionEnabled
