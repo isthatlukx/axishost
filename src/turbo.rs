@@ -80,6 +80,14 @@ async fn open(app: &Arc<App>) -> Result<Live> {
         }
     }).await.ok();
     if url.is_empty() || !up { bail!("Cloudflare tunel nenaběhl") }
+    // Nova adresa se v DNS objevi az za par vterin. Kdo se zepta driv, tomu si jeho sit "neexistuje"
+    // zapamatuje na minutu, proto se pocka tady a teprve pak se adresa posle dal.
+    let dns = reqwest::Client::builder().timeout(Duration::from_secs(4)).build()?;
+    for _ in 0..25 {
+        tokio::time::sleep(Duration::from_millis(1000)).await;
+        let q = dns.get("https://cloudflare-dns.com/dns-query").query(&[("name", url.trim_start_matches("https://")), ("type", "A")]).header("accept", "application/dns-json");
+        if let Ok(r) = q.send().await { if r.json::<serde_json::Value>().await.is_ok_and(|v| v["Answer"].as_array().is_some_and(|a| !a.is_empty())) { break } }
+    }
     // vystup se musi cist dal, jinak se program zasekne
     tokio::spawn(async move { while let Ok(Some(_)) = lines.next_line().await {} });
 
