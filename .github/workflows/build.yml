@@ -1,7 +1,7 @@
 name: Axis Host
 on:
   push:
-    branches: [main, axis-host-app]
+    branches: [main]
     tags: ['v*']
 permissions:
   contents: read
