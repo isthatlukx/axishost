@@ -3,6 +3,7 @@ mod host;
 mod public;
 mod setup;
 mod tunnel;
+mod turbo;
 mod web;
 mod win;
 
@@ -21,13 +22,14 @@ pub struct App {
     pub client: Mutex<Option<Arc<tunnel::Client>>>,
     pub update: Mutex<String>,
     hosting: AtomicBool,
-    id: iroh::PublicKey,
+    pub key: iroh::SecretKey,
+    pub turbo: turbo::Turbo,
     events: Box<dyn Fn(&str) + Send + Sync>,
 }
 impl App {
     pub fn hosting(&self) -> bool { self.hosting.load(Ordering::Relaxed) }
     pub fn set_hosting(&self) { self.hosting.store(true, Ordering::Relaxed); }
-    pub fn code(&self) -> String { tunnel::code_of(&self.id) }
+    pub fn code(&self) -> String { tunnel::code_of(&self.key.public()) }
     pub fn event(&self, e: &str) { (self.events)(e) }
     fn settings(&self) -> Value { std::fs::read(self.dir.join("settings.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or(json!({})) }
     pub fn hosts(&self) -> Value { let s = self.settings(); if s["hosts"].is_array() { s["hosts"].clone() } else { json!([]) } }
@@ -51,6 +53,7 @@ impl App {
     pub async fn shutdown(&self) {
         let c = self.client.lock().unwrap().take();
         if let Some(c) = c { c.close().await; }
+        self.turbo.stop().await;
         self.host.shutdown().await;
         // jeste stihnout zavrit port na routeru
         for _ in 0..40 { if self.host.st.lock().unwrap().public.is_empty() { break } tokio::time::sleep(std::time::Duration::from_millis(100)).await; }
@@ -79,7 +82,7 @@ async fn boot(events: Box<dyn Fn(&str) + Send + Sync>) -> Result<(Arc<App>, Stri
     let key = load_key(&dir)?;
     let app = Arc::new(App {
         host: host::Host::new(dir.clone()), token: host::random_hex(16), setup: Default::default(), endpoint: OnceLock::new(), client: Default::default(),
-        update: Default::default(), hosting: AtomicBool::new(false), id: key.public(), events, dir: dir.clone(),
+        update: Default::default(), hosting: AtomicBool::new(false), key: key.clone(), turbo: Default::default(), events, dir: dir.clone(),
     });
     // stejny port pokazde, at si okno pamatuje oblibene
     let l = match tokio::net::TcpListener::bind(("127.0.0.1", 47120)).await { Ok(l) => l, Err(_) => tokio::net::TcpListener::bind(("127.0.0.1", 0)).await? };

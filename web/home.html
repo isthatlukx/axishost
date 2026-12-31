@@ -109,7 +109,9 @@ async function join() {
   if ($('go').disabled) return;
   if (!$('code').value.trim()) return $('jErr').textContent = 'Zadej kód od kámoše';
   $('go').disabled = true; $('go').textContent = 'Připojuju…'; $('jErr').textContent = '';
+  const slow = setTimeout(() => $('go').textContent = 'Hledám nejrychlejší cestu…', 6000);
   const r = await post('/hub/connect', { code: $('code').value, name: $('name').value.trim() });
+  clearTimeout(slow);
   if (r.url) return location.href = r.url + '#' + encodeURIComponent($('name').value.trim());
   $('go').disabled = false; $('go').textContent = 'Připojit'; $('jErr').textContent = (r.msg || '').replace(/^Chyba: /, '');
 }

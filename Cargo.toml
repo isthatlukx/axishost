@@ -21,6 +21,7 @@ hyper-util = { version = "0.1", features = ["tokio", "service"] }
 igd-next = { version = "0.18", features = ["aio_tokio"] }
 include_dir = "0.7"
 iroh = "1.7"
+iroh-relay = { version = "1.7", features = ["server"] }
 open = "5"
 regex = "1"
 reqwest = { version = "0.13", features = ["json", "stream"] }

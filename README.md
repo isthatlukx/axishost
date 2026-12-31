@@ -19,4 +19,4 @@
 - Kdo má přístup do panelu, může měnit soubory a databázi na PC hostitele. Povol jen lidi, kterým věříš.
 - Všechna data jsou v `%LOCALAPPDATA%\AxisHost`.
 
-<sub>Server FiveM, MariaDB, <a href="https://github.com/CommunityOx/oxmysql">oxmysql</a> a <a href="https://github.com/Bob74/bob74_ipl">bob74_ipl</a> se stahují z oficiálních zdrojů. Spojení mezi počítači zajišťuje <a href="https://github.com/n0-computer/iroh">iroh</a>, je šifrované a jde napřímo, nebo přes jejich veřejné servery.</sub>
+<sub>Server FiveM, MariaDB, <a href="https://github.com/CommunityOx/oxmysql">oxmysql</a> a <a href="https://github.com/Bob74/bob74_ipl">bob74_ipl</a> se stahují z oficiálních zdrojů. Spojení mezi počítači zajišťuje <a href="https://github.com/n0-computer/iroh">iroh</a>, je šifrované a jde napřímo. Když to síť nedovolí, použije se záloha přes <a href="https://github.com/cloudflare/cloudflared">Cloudflare</a>.</sub>

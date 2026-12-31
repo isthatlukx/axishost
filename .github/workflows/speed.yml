@@ -1,0 +1,6 @@
+name: speed
+on: { push: { branches: [speed] } }
+permissions: { contents: read }
+jobs:
+  host: { runs-on: ubuntu-latest, timeout-minutes: 25, steps: [ { uses: actions/checkout@v5 }, { run: cargo build --release --locked }, { run: python3 ci/speed_host.py, env: { AXIS_NO_UPNP: '1' } } ] }
+  client: { runs-on: ubuntu-latest, timeout-minutes: 25, steps: [ { uses: actions/checkout@v5 }, { run: cargo build --release --locked }, { run: python3 ci/speed_client.py, env: { AXIS_NO_UPNP: '1' } } ] }

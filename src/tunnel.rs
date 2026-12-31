@@ -10,7 +10,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use tokio::net::{TcpListener, TcpSocket, TcpStream, UdpSocket};
 
-const ALPN: &[u8] = b"axis-host/1";
+pub const ALPN: &[u8] = b"axis-host/1";
 pub const GAME_PORT: u16 = 30120;
 
 pub fn code_of(id: &PublicKey) -> String { format!("AXIS-{}", id.to_z32()) }
@@ -30,9 +30,12 @@ pub async fn start(app: Arc<App>, key: SecretKey) -> Result<Endpoint> {
     if std::env::var("AXIS_NO_RELAY").is_ok() { b = b.relay_mode(RelayMode::Disabled).clear_address_lookup(); }
     if let Ok(a) = std::env::var("AXIS_BIND") { b = b.bind_addr(a.parse::<SocketAddr>()?)?; }
     let ep = b.bind().await?;
-    let e2 = ep.clone();
+    accept(app, ep.clone());
+    Ok(ep)
+}
+pub fn accept(app: Arc<App>, ep: Endpoint) {
     tokio::spawn(async move {
-        while let Some(inc) = e2.accept().await {
+        while let Some(inc) = ep.accept().await {
             let app = app.clone();
             tokio::spawn(async move {
                 let Ok(conn) = inc.await else { return };
@@ -42,7 +45,6 @@ pub async fn start(app: Arc<App>, key: SecretKey) -> Result<Endpoint> {
             });
         }
     });
-    Ok(ep)
 }
 
 async fn serve(app: Arc<App>, conn: Connection) {
@@ -60,6 +62,12 @@ async fn serve(app: Arc<App>, conn: Connection) {
                 b'G' => {
                     let mut io = io;
                     if let Ok(mut t) = dial_game(from).await { let _ = tokio::io::copy_bidirectional(&mut io, &mut t).await; }
+                }
+                // "nejdeme naprimo, dej mi rychlejsi cestu"
+                b'R' => {
+                    let mut io = io;
+                    if let Ok(u) = app.turbo.url_for(&app, id).await { let _ = tokio::io::AsyncWriteExt::write_all(&mut io, u.as_bytes()).await; }
+                    let _ = tokio::io::AsyncWriteExt::shutdown(&mut io).await;
                 }
                 _ => {}
             }
@@ -152,6 +160,7 @@ async fn serve_udp(conn: Connection, from: Ipv4Addr) {
 // ---- strana, ktera se pripojuje ----
 pub struct Client {
     ep: Endpoint,
+    fast: tokio::sync::Mutex<Option<Endpoint>>,
     pub id: PublicKey,
     conn: tokio::sync::Mutex<Option<Connection>>,
     game: Arc<UdpSocket>,
@@ -160,6 +169,7 @@ pub struct Client {
     pub game_port: u16,
     tasks: Mutex<Vec<tokio::task::JoinHandle<()>>>,
 }
+fn direct(c: &Connection) -> bool { c.paths().iter().any(|p| p.is_selected() && p.is_ip()) }
 #[derive(Default)]
 struct Peers { by_addr: HashMap<SocketAddr, (u16, u16)>, by_flow: HashMap<u16, SocketAddr>, next: u16 }
 
@@ -173,7 +183,7 @@ impl Client {
         }
         let (port, gt, gu) = game.ok_or_else(|| anyhow!("Není volný port pro hru"))?;
         let c = Arc::new(Client {
-            ep, id, conn: Default::default(), game: Arc::new(gu), peers: Default::default(),
+            ep, id, fast: Default::default(), conn: Default::default(), game: Arc::new(gu), peers: Default::default(),
             url: format!("http://{}/", web.local_addr()?), game_port: port, tasks: Default::default(),
         });
         c.get().await?;
@@ -184,11 +194,12 @@ impl Client {
     pub async fn close(&self) {
         for t in self.tasks.lock().unwrap().drain(..) { t.abort(); }
         if let Some(c) = self.conn.lock().await.take() { c.close(0u32.into(), b"bye"); }
+        if let Some(e) = self.fast.lock().await.take() { e.close().await; }
     }
-    /// "primo" = nejkratsi cestou mezi PC, "relay" = pres zalozni server
+    /// "primo" = nejkratsi cestou mezi PC, "zaloha" = rychla zaloha pres hostitele, "relay" = pomala verejna zaloha
     pub async fn how(&self) -> &'static str {
         match &*self.conn.lock().await {
-            Some(c) if c.close_reason().is_none() => if c.paths().iter().any(|p| p.is_selected() && p.is_ip()) { "primo" } else { "relay" },
+            Some(c) if c.close_reason().is_none() => if direct(c) { "primo" } else if self.fast.lock().await.is_some() { "zaloha" } else { "relay" },
             _ => "odpojeno",
         }
     }
@@ -200,6 +211,7 @@ impl Client {
         let c = tokio::time::timeout(Duration::from_secs(20), self.ep.connect(addr, ALPN)).await
             .map_err(|_| anyhow!("Hostitel neodpovídá. Má zapnutý Axis Host a dal Hostovat server?"))?
             .map_err(|_| anyhow!("Hostitele se nepovedlo najít. Má zapnutý Axis Host a dal Hostovat server?"))?;
+        let c = self.faster(c).await;
         *g = Some(c.clone());
         let (me, rc) = (Arc::downgrade(self), c.clone());
         tokio::spawn(async move {
@@ -213,6 +225,31 @@ impl Client {
             }
         });
         Ok(c)
+    }
+    /// Par vterin zkousi prime spojeni. Kdyz nevyjde, vezme rychlou zalohu od hostitele.
+    async fn faster(&self, c: Connection) -> Connection {
+        if let Some(e) = self.fast.lock().await.take() { e.close().await; }
+        if std::env::var("AXIS_NO_RELAY").is_ok() { return c }
+        for _ in 0..25 { if direct(&c) { return c } tokio::time::sleep(Duration::from_millis(200)).await; }
+        let go = async {
+            let (mut s, mut r) = c.open_bi().await?;
+            s.write_all(b"R").await?;
+            let url = String::from_utf8(r.read_to_end(300).await?)?;
+            if !url.starts_with("https://") { bail!("bez zalohy") }
+            let e = crate::turbo::endpoint(self.ep.secret_key().clone(), &url).await?;
+            // nova adresa se po svete objevi az za chvilku
+            for _ in 0..12 {
+                let to = EndpointAddr::from_parts(self.id, [TransportAddr::Relay(url.parse()?)]);
+                if let Ok(Ok(n)) = tokio::time::timeout(Duration::from_secs(5), e.connect(to, ALPN)).await { return anyhow::Ok((e, n)) }
+                if direct(&c) { bail!("uz jede naprimo") }
+                tokio::time::sleep(Duration::from_secs(1)).await;
+            }
+            bail!("zaloha neodpovida")
+        };
+        match tokio::time::timeout(Duration::from_secs(100), go).await {
+            Ok(Ok((e, n))) => { *self.fast.lock().await = Some(e); n }
+            _ => c,
+        }
     }
     async fn pump(self: Arc<Self>, l: TcpListener, kind: u8) {
         loop {

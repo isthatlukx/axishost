@@ -6,7 +6,7 @@ identity('/tmp/h', 'host'); q, j = run(exe, '/tmp/h'); code = j['code']; q.kill(
 identity('/tmp/c', 'client'); p, j = run(exe, '/tmp/c'); B, T = j['url'], j['token']
 t0 = time.time(); r = {}
 while time.time() - t0 < 1200:
-    r = js(req(B + 'hub/connect', {'code': code, 'name': 'Kamos CI'}, T))
+    r = js(req(B + 'hub/connect', {'code': code, 'name': 'Kamos CI'}, T, t=200))
     if 'url' in r: break
     time.sleep(5)
 ck('spojeno jen kodem', 'url' in r, r)
