@@ -57,7 +57,7 @@ class V(http.server.BaseHTTPRequestHandler):
     def log_message(*a): pass
 v = http.server.ThreadingHTTPServer(('127.0.0.1', 40888), V); threading.Thread(target=v.serve_forever, daemon=True).start()
 os.environ['AXIS_UPDATE_URL'] = 'http://127.0.0.1:40888/api'
-p, j = run(app2, d); B, T = j['url'], j['token']; req(B + 'hub/host', {}, T)
+p, j = run(app2, d); B, T = j['url'], j['token']; req(B + 'hub/host', {}, T); req(B + 'hub/key', {'key': 'cfxk_ciTestKeyNotReal_123456'}, T)
 for _ in range(60):
     if js(req(B + 'hub/state', tok=T))['update']: break
     time.sleep(.5)
