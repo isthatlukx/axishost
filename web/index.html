@@ -434,6 +434,7 @@
   <section id="cfg">
     <div class="bar">
       <span class="dirty" id="dirty">&nbsp;</span>
+      <button id="keyBtn">Licenční klíč</button>
       <button id="cfgLoad"><svg class="i"><use href="#i-re"/></svg>Načíst znovu</button>
       <button id="cfgSave"><svg class="i"><use href="#i-save"/></svg>Uložit (Ctrl+S)</button>
     </div>
@@ -643,6 +644,13 @@ $('cfgText').oninput = () => { numbers(); setDirty(true); };
 $('cfgText').onscroll = e => $('nums').scrollTop = e.target.scrollTop;
 $('cfgLoad').onclick = async () => { if (!cfgDirty || await ask('Zahodit neuložené změny?')) loadCfg(); };
 $('cfgSave').onclick = saveCfg;
+// klic smi menit jen hostitel; ulozeny se nikdy neukazuje
+$('keyBtn').hidden = remote;
+$('keyBtn').onclick = async () => {
+  const key = await askText('Vlož licenční klíč (cfxk_…)'); if (!key) return;
+  const r = await act('/hub/key', { key: key.trim() });
+  if (r && /uložený/.test(r.msg)) { if (state === 'off') act('/api/power', { action: 'start' }); else if (await ask('Klíč je uložený. Restartovat server?')) act('/api/power', { action: 'restart' }); }
+};
 addEventListener('keydown', e => {
   if (!(e.ctrlKey || e.metaKey)) return;
   if (e.key === 's' && $('cfg').classList.contains('on')) { e.preventDefault(); saveCfg(); }

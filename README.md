@@ -5,7 +5,7 @@
 
 ## Hostuju
 1. Spusť **AxisHost.exe** a dej **Hostovat server**. Všechno se stáhne a nastaví samo.
-2. Jen jednou: klikni na **Získat klíč zdarma** a zkopíruj ho. Bez licenčního klíče FiveM server nespustí.
+2. Jen jednou: klikni na **Získat klíč zdarma**, zkopíruj ho, vlož do okna a dej **Uložit klíč a spustit server**. Bez licenčního klíče FiveM server nespustí.
 3. Pošli kámošovi kód přes tlačítko **Kód pro kámoše**.
 
 ## Připojuju se ke kámošovi

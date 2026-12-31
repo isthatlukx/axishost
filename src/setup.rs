@@ -17,14 +17,26 @@ impl Status {
 }
 
 pub fn valid_key(k: &str) -> bool {
-    k.strip_prefix("cfxk_").is_some_and(|r| r.len() > 8 && r.len() < 100 && r.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-'))
+    // cely klic: cfxk_<dlouha cast>_<kratka cast>; nedopsany se nesmi vzit
+    let Some((a, b)) = k.strip_prefix("cfxk_").and_then(|r| r.rsplit_once('_')) else { return false };
+    let ok = |s: &str| s.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-');
+    (12..90).contains(&a.len()) && (4..20).contains(&b.len()) && ok(a) && ok(b)
 }
 pub fn save_key(dir: &Path, key: &str) -> Result<()> {
     let k = key.trim();
-    if !valid_key(k) { bail!("Tohle není licenční klíč, začíná cfxk_") }
+    if !valid_key(k) { bail!("Tohle není celý licenční klíč. Začíná cfxk_ a zkopíruj ho celý.") }
     std::fs::create_dir_all(dir.join("server-data"))?;
     // mimo server.cfg, at ho v panelu nevidi nikdo dalsi
     std::fs::write(dir.join("server-data/license.cfg"), format!("sv_licenseKey \"{k}\"\n"))?;
+    // kdo si klic napsal primo do server.cfg, toho by prebil: nechat jen odkaz na license.cfg
+    let cfg = dir.join("server-data/server.cfg");
+    if let Ok(t) = std::fs::read_to_string(&cfg) {
+        let own = |l: &str| { let l = l.trim(); let l = l.strip_prefix("set ").unwrap_or(l).trim(); l.to_lowercase().starts_with("sv_licensekey") };
+        let mut l: Vec<&str> = t.lines().filter(|l| !own(l)).collect();
+        if !l.iter().any(|l| l.trim() == "exec license.cfg") { l.insert(0, "exec license.cfg"); }
+        let new = l.join("\n") + "\n";
+        if new != t.replace('\r', "") { std::fs::write(&cfg, new)?; }
+    }
     Ok(())
 }
 pub fn has_key(dir: &Path) -> bool { dir.join("server-data/license.cfg").exists() }

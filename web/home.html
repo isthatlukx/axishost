@@ -55,11 +55,11 @@
       <div class="row"><span id="sText">Začínám</span><span id="sPct"></span></div><div class="bar"><i id="sBar"></i></div><p class="err" id="sErr"></p>
       <button class="btn line" id="again" style="margin-top:14px" hidden>Zkusit znovu</button>
       <div class="key" id="kBox">
-        <p><b>Licenční klíč od FiveM</b><br>Bez něj FiveM server nespustí. Je zdarma: přihlas se, vytvoř klíč a <b>zkopíruj ho</b>. Axis Host si ho pak vezme sám.</p>
+        <p><b>Licenční klíč od FiveM</b><br>Bez něj FiveM server nespustí. Je zdarma: přihlas se, vytvoř klíč, <b>zkopíruj ho</b> a vlož sem.</p>
         <button class="btn green" id="kOpen">Získat klíč zdarma</button>
-        <input id="key" placeholder="nebo ho vlož sem: cfxk_…" autocomplete="off" spellcheck="false"><p class="err" id="kErr" style="margin-bottom:0"></p>
+        <input id="key" placeholder="Sem vlož klíč: cfxk_…" autocomplete="off" spellcheck="false"><button class="btn" id="kSave" disabled>Uložit klíč a spustit server</button><p class="err" id="kErr" style="margin-bottom:0"></p>
       </div>
-      <p class="row done" id="kDone" style="margin-top:16px" hidden>✓ Licenční klíč je uložený</p>
+      <p class="row done" id="kDone" style="margin-top:16px" hidden>✓ Klíč je uložený, server se zapne sám, až se vše stáhne</p>
     </div>
     <button class="back" data-back>← Zpět</button>
   </div>
@@ -78,8 +78,12 @@ $('bHost').onclick = async () => { await post('/hub/host'); S = await get(); if 
 $('again').onclick = async () => { $('again').hidden = true; await post('/hub/host'); };
 $('kOpen').onclick = () => post('/hub/open', { what: 'key' });
 async function saveKey(k) { const r = await post('/hub/key', { key: k }); $('kErr').textContent = r.ok ? '' : r.msg; if (r.ok) tick(); }
-$('key').oninput = () => { const k = $('key').value.trim(); if (/^cfxk_[\w-]{9,}$/.test(k)) saveKey(k); };
-async function clip() { if (setup && !S.hasKey) { const r = await post('/hub/clip'); if (r.key) saveKey(r.key); } }
+// nic se neulozi samo, teprve tlacitkem
+const keyReady = () => { $('kSave').disabled = !/^cfxk_[\w-]{12,}_\w{4,}$/.test($('key').value.trim()); $('kErr').textContent = ''; };
+$('key').oninput = keyReady;
+$('kSave').onclick = () => saveKey($('key').value.trim());
+$('key').onkeydown = e => { if (e.key === 'Enter' && !$('kSave').disabled) $('kSave').click(); };
+async function clip() { if (setup && !S.hasKey) { const r = await post('/hub/clip'); if (r.key && !$('key').value) { $('key').value = r.key; keyReady(); } } }
 addEventListener('focus', clip);
 function drawSetup() {
   const s = S.setup || {};
