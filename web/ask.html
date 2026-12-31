@@ -1,0 +1,35 @@
+<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Axis Host</title>
+<style>
+  * { box-sizing: border-box; margin: 0; } [hidden] { display: none !important; }
+  body { height: 100vh; display: grid; place-items: center; background: radial-gradient(900px 520px at 50% -8%, #1b1d1c, #0b0b0b 70%); color: #ededed; font: 14px "Segoe UI", system-ui, sans-serif; }
+  main { width: 360px; padding: 34px 30px 26px; text-align: center; border: 1px solid #262626; border-radius: 20px; background: #131313; }
+  img { width: 72px; border-radius: 18px; } h1 { font-size: 18px; font-weight: 600; margin: 14px 0 8px; } p { color: #8f8f8f; font-size: 13px; line-height: 1.6; } p b { color: #ededed; }
+  input, .btn { width: 100%; margin-top: 14px; padding: 13px; border-radius: 12px; border: 1px solid #2a2a2a; background: #0d0d0d; color: #fff; font: inherit; text-align: center; } input:focus { outline: 0; border-color: #34d399; }
+  .btn { background: #ededed; color: #101010; font-weight: 600; cursor: pointer; border: 0; } #match { font-size: 38px; font-weight: 600; letter-spacing: 9px; color: #34d399; margin: 18px 0 14px 9px; }
+  .dots { display: flex; justify-content: center; gap: 6px; } .dots i { width: 7px; height: 7px; border-radius: 50%; background: #34d399; animation: d 1.2s infinite; } .dots i:nth-child(2) { animation-delay: .2s; } .dots i:nth-child(3) { animation-delay: .4s; } @keyframes d { 50% { opacity: .2; } }
+  #err { color: #f87171; font-size: 12.5px; min-height: 18px; margin-top: 10px; } .back { margin-top: 14px; background: none; border: 0; color: #8f8f8f; cursor: pointer; font: inherit; font-size: 13px; } .back:hover { color: #fff; }
+</style></head>
+<body><main>
+  <img src="logo.png" alt="">
+  <form id="vAsk"><h1>Připojení k hostingu</h1><p>Hostitel tě jen potvrdí. Příště už tě to pustí samo.</p><input id="name" maxlength="24" placeholder="Tvoje jméno"><button class="btn">Požádat o přístup</button></form>
+  <div id="vWait" hidden><h1>Čekám na hostitele</h1><p>Vyskočilo mu okno s tvým jménem a tímhle kódem. Ať klikne na <b>Povolit</b>.</p><div id="match"></div><div class="dots"><i></i><i></i><i></i></div></div>
+  <div id="err"></div><button class="back" id="back">← Zpět</button>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const post = async (u, b) => { try { const r = await fetch(u, { method: 'POST', body: JSON.stringify(b || {}) }); return await r.json(); } catch { return { state: 'lost', msg: 'Hostitel neodpovídá' }; } };
+$('back').hidden = !window.ipc; $('back').onclick = () => window.ipc.postMessage('home');
+async function send() {
+  const j = await post('/auth/request', { name: $('name').value });
+  if (!j.match) { $('err').textContent = j.msg; return; }
+  $('err').textContent = ''; $('match').textContent = j.match; $('vAsk').hidden = true; $('vWait').hidden = false; wait();
+}
+async function wait() {
+  const s = (await post('/auth/poll')).state;
+  if (s === 'ok') return location.reload();
+  if (s === 'wait' || s === 'lost') return setTimeout(wait, 1000);
+  $('vAsk').hidden = false; $('vWait').hidden = true; $('err').textContent = s === 'no' ? 'Hostitel žádost odmítl' : 'Žádost vypršela, zkus to znovu';
+}
+$('vAsk').onsubmit = e => { e.preventDefault(); send(); };
+$('name').value = decodeURIComponent(location.hash.slice(1)); if ($('name').value) send(); else $('name').focus();
+</script></body></html>

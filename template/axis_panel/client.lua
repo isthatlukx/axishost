@@ -1,6 +1,0 @@
-RegisterNetEvent('axis_panel:msg', function(text)
-    print(text)
-    BeginTextCommandThefeedPost('STRING')
-    AddTextComponentSubstringPlayerName(text)
-    EndTextCommandThefeedPostTicker(true, false)
-end)

@@ -232,6 +232,11 @@
   #req small { color: #8f8f8f; font-size: 12px; } #req b { font-size: 16px; } #req em { font-style: normal; font-size: 12px; color: #34d399; letter-spacing: 1px; }
   #req div { display: flex; gap: 8px; margin-top: 10px; } #req button { flex: 1; padding: 8px; }
   #reqYes { background: #34d399; color: #05250f; border-color: #34d399; font-weight: 600; }
+  .htools { display: flex; gap: 8px; } .htools .connect { font-family: "Segoe UI", sans-serif; font-size: 13px; } .connect.play { background: #34d399; color: #05250f; border-color: #34d399; font-weight: 600; } .connect.play:hover { filter: brightness(1.08); }
+  .code { display: flex; gap: 8px; margin: 12px 0; } .code span { flex: 1; min-width: 0; padding: 10px 14px; border-radius: 10px; background: #111; border: 1px solid #2a2a2a; font: 12px Consolas, monospace; overflow-wrap: anywhere; user-select: all; }
+  .addp { display: flex; gap: 8px; margin-top: 14px; } .addp input { flex: 1; min-width: 0; padding: 10px 14px; border-radius: 10px; background: #111; border: 1px solid #2a2a2a; color: var(--txt); font: 13px "Segoe UI", sans-serif; }
+  .addp button { white-space: nowrap; } #acc .frow .sel { background: #34d39922; color: #34d399; border-color: #34d39955; }
+  #req { width: 330px; } #req button { white-space: nowrap; padding: 8px 6px; font-size: 12.5px; }
 </style>
 </head>
 <body class="norail">
@@ -265,7 +270,7 @@
 </svg>
 
 <aside>
-  <div class="brand"><img src="logo.png" alt=""><div><b>AXIS</b><small>Dev hosting</small></div></div>
+  <div class="brand"><img src="logo.png" alt=""><div><b>AXIS HOST</b><small id="where">Tenhle počítač</small></div></div>
   <nav class="card">
     <button data-tab="dash" class="on"><svg class="i"><use href="#i-dash"/></svg>Dashboard</button>
     <button data-tab="con"><svg class="i"><use href="#i-term"/></svg>Live konzole</button>
@@ -290,11 +295,11 @@
     <button data-tab="dbt"><svg class="i"><use href="#i-db"/></svg>Databáze</button>
     <button data-tab="acc"><svg class="i"><use href="#i-shield"/></svg>Přístup</button>
   </nav>
-  <button class="exit" data-power="exit"><svg class="i"><use href="#i-x"/></svg>Ukončit panel</button>
+  <button class="exit" data-power="exit"><svg class="i"><use href="#i-x"/></svg>Zavřít Axis Host</button>
 </aside>
 
 <main>
-  <header><h1 id="title">Dashboard</h1><button class="connect" id="copy" title="Zkopírovat">F8 → connect 127.0.0.1</button></header>
+  <header><h1 id="title">Dashboard</h1><div class="htools"><button class="connect" id="copy" hidden title="Zkopíruje kód, přes který se kámoš připojí">Kód pro kámoše</button><button class="connect play" id="play" title="Spustí FiveM a připojí tě na server">▶ Hrát</button></div></header>
 
   <section id="dash" class="on">
     <div class="card hero idle" id="hero"><div class="orb"><svg class="i"><use id="heroIc" href="#i-zap"/></svg></div><div><b id="heroT">Načítám...</b><span id="heroS"></span></div><button id="heroBtn" hidden>Zobrazit chyby</button></div>
@@ -400,20 +405,23 @@
   <section id="acc">
     <div class="card">
       <h2><svg class="i"><use href="#i-shield"/></svg>Kdo se může připojit do hry</h2>
+      <p class="hint" id="aPublic" hidden></p>
       <label class="field">Jméno serveru<input id="aTitle" maxlength="28" placeholder="FiveM Server"><small>Uvidí ho hráči při připojování.</small></label>
       <div class="field">Režim<div class="modes"><button data-mode="dev">DEV TIME</button><button data-mode="whitelist">Whitelist</button><button data-mode="open">Otevřeno všem</button></div></div>
       <label class="field">Zpráva při DEV TIME<input id="aNote" maxlength="90"></label>
-      <div class="two">
-        <label class="field">Admini<textarea id="aAdmins" rows="5" placeholder="Discord ID, fivem:123 nebo license:…  (jedno na řádek)"></textarea></label>
-        <label class="field">Whitelist<textarea id="aAllow" rows="5" placeholder="Discord ID, fivem:123 nebo license:…  (jedno na řádek)"></textarea></label>
-      </div>
-      <label class="field">Discord přihlášení do panelu (nepovinné)<input id="aApp" maxlength="21" placeholder="Client ID tvojí Discord aplikace"><small>discord.com/developers → New Application → OAuth2: zkopíruj Client ID a do Redirects přidej <b id="aRedirect"></b></small></label>
       <div class="foot"><button class="save" id="aSave">Uložit změny</button></div>
     </div>
     <div class="card">
+      <h2><svg class="i"><use href="#i-pad"/></svg>Hráči</h2>
+      <p class="hint">Když se někdo zkusí připojit, vyskočí ti okno a jen ho pustíš. Nebo ho přidej předem.</p>
+      <div id="aPeople"></div>
+      <div class="addp"><input id="pId" placeholder="Discord ID nebo CFX ID (fivem:123)"><button id="pAllow">Přidat na whitelist</button><button id="pAdmin">Přidat admina</button></div>
+    </div>
+    <div class="card">
       <h2><svg class="i"><use href="#i-users"/></svg>Kdo má přístup do panelu</h2>
+      <div id="aCodeBox" hidden><p class="hint">Pošli kámošovi tenhle kód. V Axis Hostu dá <b>Připojit se k hostingu</b> a ty ho potvrdíš.</p><div class="code"><span id="aCode"></span><button id="aCopy">Kopírovat</button></div></div>
       <div id="aDevices"></div>
-      <p class="hint">Kamarád spustí AXIS, dá <b>Připojit se</b> a hostitel ho potvrdí. Hesla nejsou.</p>
+      <p class="hint">Kdo má přístup do panelu, může měnit soubory a databázi na tomhle PC. Pouštěj jen lidi, kterým věříš.</p>
     </div>
   </section>
 
@@ -436,27 +444,23 @@
 <div id="win" hidden>
   <button data-win="min" title="Minimalizovat"><svg viewBox="0 0 12 12"><path d="M2 6.5h8"/></svg></button>
   <button data-win="max" title="Maximalizovat"><svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" rx="1.5"/></svg></button>
-  <button data-win="close" title="Zavřít okno (server běží dál)"><svg viewBox="0 0 12 12"><path d="m3 3 6 6M9 3 3 9"/></svg></button>
+  <button data-win="close" title="Zavřít"><svg viewBox="0 0 12 12"><path d="m3 3 6 6M9 3 3 9"/></svg></button>
 </div>
 <dialog id="ask"><p id="askText"></p><div><button id="no">Zrušit</button><button id="yes">Potvrdit</button></div></dialog>
 
 <script>
 // vlastni okno bez horni listy
-const host = window.chrome && window.chrome.webview;
+const host = window.ipc;
 if (host) {
   document.body.classList.add('app'); document.getElementById('win').hidden = false;
   document.querySelectorAll('[data-win]').forEach(b => b.onclick = () => host.postMessage(b.dataset.win));
-  addEventListener('mousedown', e => {
-    if (e.button !== 0 || e.target.closest('button,input,textarea,select,a,label,pre,canvas,dialog,.card,#log,nav')) return;
-    if (e.clientY < 62 || e.target.closest('.brand')) host.postMessage(e.detail === 2 ? 'max' : 'drag');
-  });
 }
 const TOKEN = '__TOKEN__', $ = id => document.getElementById(id);
 let since = 0, running = new Set(), resources = [], cfgDirty = false, state = 'off';
 const hist = { cpu: [], ram: [] }, closed = new Set(), cmds = []; let cmdPos = 0;
 
 async function api(url, body) {
-  const r = await fetch(url, { method: body ? 'POST' : 'GET', headers: { 'X-Token': TOKEN }, body: body ? JSON.stringify(body) : undefined });
+  const r = await fetch(url, { signal: url.startsWith('/api/state') ? AbortSignal.timeout(6000) : undefined, method: body ? 'POST' : 'GET', headers: { 'X-Token': TOKEN }, body: body ? JSON.stringify(body) : undefined });
   if (r.status === 403) location.reload();
   return r.json();
 }
@@ -502,19 +506,26 @@ function show(tab) {
   if (tab === 'dash') drawCharts();
 }
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => show(b.dataset.tab));
-// kdo je pripojeny na dalku, panel hostiteli nevypina, jen si zavre okno
-const remote = !['127.0.0.1', 'localhost'].includes(location.hostname);
-if (remote) { const x = document.querySelector('[data-power=exit]'); x.lastChild.textContent = 'Zavřít okno'; x.hidden = !host; }
+// kdo je pripojeny pres kod, ma adresu 127.66.x.x; server hostiteli nevypina zavrenim okna, jen se odpoji
+const remote = location.hostname !== '127.0.0.1';
+if (remote) { document.querySelector('[data-power=exit]').lastChild.textContent = 'Odpojit se'; $('where').textContent = 'Připojeno na dálku'; }
 document.querySelectorAll('[data-power]').forEach(b => b.onclick = async () => {
   const a = b.dataset.power;
-  if (a === 'exit' && remote) return host && host.postMessage('close');
-  const q = { stop: 'Vypnout server?', restart: 'Restartovat server?', exit: 'Ukončit panel? Server se vypne.' }[a];
-  if (!q || await ask(q)) { await act('/api/power', { action: a }); if (a === 'exit' && host) setTimeout(() => host.postMessage('close'), 900); }
+  if (a === 'exit' && remote) return host && host.postMessage('home');
+  const q = { stop: 'Vypnout server?', restart: 'Restartovat server?', exit: 'Zavřít Axis Host? Server se vypne.' }[a];
+  if (!q || await ask(q)) await act('/api/power', { action: a });
 });
-const connectCmd = 'connect ' + location.hostname;
-$('copy').textContent = 'F8 → ' + connectCmd;
+// krizek okna, kdyz server bezi
+window.axisClose = async () => { if (remote || await ask('Zavřít Axis Host? Server se vypne.')) host.postMessage('quit'); };
+let code = '';
+$('copy').hidden = remote;
+$('copy').onclick = async () => { if (!code) code = (await api('/api/access')).code; copyText(code).then(() => toast('Kód zkopírovaný, pošli ho kámošovi')); };
+$('play').onclick = () => {
+  if (state !== 'on') return toast('Server ještě neběží');
+  if (remote) { if (host) host.postMessage('play'); return toast('Spouštím FiveM'); }
+  act('/api/power', { action: 'play' });
+};
 function copyText(t) {
-  // pres Tailscale je stranka na http, kde clipboard API neni
   if (navigator.clipboard) return navigator.clipboard.writeText(t);
   const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); return Promise.resolve();
 }
@@ -667,7 +678,7 @@ $('f8Clear').onclick = async () => { await act('/api/f8', {}); loadF8(); };
 $('f8Copy').onclick = () => f8Lines.length ? copyText('Oprav tyhle chyby z F8:\n' + f8Lines.join('\n')).then(() => toast('Zkopírováno, vlož to do chatu')) : toast('F8 je prázdné');
 let errors = [], errVer = -1, booting = true, lastCount = -1, countAt = Date.now();
 const errText = list => list.map(e => `[${e.level}] [${e.src}] ${e.script} (x${e.count}): ${e.msg}` + e.detail.map(d => '\n    ' + d).join('')).join('\n');
-const copyErrors = list => copyText('Oprav tyhle chyby z mého FiveM localhostu:\n' + errText(list)).then(() => toast('Zkopírováno, vlož to do chatu'));
+const copyErrors = list => copyText('Oprav tyhle chyby z mého FiveM serveru:\n' + errText(list)).then(() => toast('Zkopírováno, vlož to do chatu'));
 async function loadErrors() {
   errors = (await api('/api/errors')).list.map(e => ({ ...e, detail: [].concat(e.detail || []) }));
   drawErrors();
@@ -703,8 +714,8 @@ function hero(st, n) {
   const off = st !== 'on', bad = n > 0;
   $('hero').className = 'card hero' + (bad ? ' bad' : off ? ' idle' : '');
   $('heroIc').setAttribute('href', bad ? '#i-bug' : off ? '#i-zap' : '#i-ok');
-  $('heroT').textContent = bad ? 'Počet chyb: ' + n : off ? { off: 'Server je vypnutý', starting: 'Server startuje...', stopping: 'Server se vypíná', lost: 'Panel neběží' }[st] : 'Všechno běží v pohodě';
-  $('heroS').textContent = bad ? 'Skripty: ' + [...new Set(errors.filter(e => e.level === 'err').map(e => e.script))].join(', ') : off ? '' : 'Ve hře: F8 a napiš connect 127.0.0.1';
+  $('heroT').textContent = bad ? 'Počet chyb: ' + n : off ? { off: 'Server je vypnutý', starting: 'Server startuje...', stopping: 'Server se vypíná', lost: remote ? 'Spojení s hostitelem vypadlo, zkouším to znovu' : 'Panel neběží' }[st] : 'Všechno běží v pohodě';
+  $('heroS').textContent = bad ? 'Skripty: ' + [...new Set(errors.filter(e => e.level === 'err').map(e => e.script))].join(', ') : off ? '' : 'Klikni na Hrát a FiveM tě sám připojí';
   $('heroBtn').hidden = !bad;
 }
 const names = { off: 'OFFLINE', starting: 'STARTUJE', stopping: 'VYPÍNÁ SE', on: 'ONLINE', lost: 'BEZ PANELU' };
@@ -733,7 +744,7 @@ async function tick() {
     booting = s.state !== 'on' || s.uptime < 30 || (s.uptime < 180 && Date.now() - countAt < 10000);
     if (wasBooting !== booting) drawIssues();
     hero(s.state, s.errCount || 0);
-    drawRequests([].concat(s.requests || []));
+    drawRequests(s.requests || [], s.joins || []); drawPublic(s.public); mode0 = s.mode;
     $('auto').checked = !!s.auto;
     const pl = [].concat(s.plist || []), pbox = $('plist'); $('pCount').textContent = pl.length; hasPlayers = pl.length > 0; rail(); pbox.textContent = '';
     if (!pl.length) pbox.append(el('div', 'none', 'Nikdo není připojený'));
@@ -926,35 +937,63 @@ $('dRun').onclick = async () => {
   table = ''; drawGrid(r, []); toast('Hotovo');
 };
 // ---- pristup ----
-let mode = 'dev';
-const lines = id => $(id).value.split(/\s+/).filter(Boolean);
+let mode = 'dev', people = [];
 function drawMode() { document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('sel', b.dataset.mode === mode)); }
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mode = b.dataset.mode; drawMode(); });
+const saveAccess = () => act('/api/access', { title: $('aTitle').value, mode, note: $('aNote').value, people });
 async function loadAccess() {
   const a = await api('/api/access'); if (!a.mode) return fail(a);
-  mode = a.mode; drawMode(); $('aNote').value = a.note || ''; $('aTitle').value = a.title || '';
-  $('aAdmins').value = [].concat(a.admins || []).join('\n'); $('aAllow').value = [].concat(a.allow || []).join('\n');
-  $('aApp').value = a.discordApp || '';
-  $('aRedirect').textContent = ['127.0.0.1', 'localhost'].includes(location.hostname) ? 'http://TVOJE-TAILSCALE-IP:' + location.port + '/' : location.origin + '/';
+  mode = a.mode; drawMode(); $('aNote').value = a.note || ''; $('aTitle').value = a.title || ''; people = a.people || [];
+  code = a.code || ''; $('aCodeBox').hidden = !code; $('aCode').textContent = code;
+  drawPeople();
   const box = $('aDevices'); box.textContent = '';
-  for (const d of [].concat(a.devices || [])) {
-    const row = el('div', 'frow'); row.append(el('a', '', d.name), el('small', '', d.added + ' · ' + d.how));
+  for (const d of a.devices || []) {
+    const row = el('div', 'frow'); row.append(el('a', '', d.name), el('small', '', 'od ' + d.added));
     if (a.host) { const b = el('button', '', 'Odebrat'); b.onclick = async () => { if (await ask('Odebrat přístup pro ' + d.name + '?')) { await act('/api/devices/delete', { id: d.id }); loadAccess(); } }; row.append(b); }
     box.append(row);
   }
-  if (!box.children.length) box.append(el('div', 'hint', 'Zatím jen hostitel'));
 }
-$('aSave').onclick = () => act('/api/access', { title: $('aTitle').value, mode, note: $('aNote').value, admins: lines('aAdmins'), allow: lines('aAllow'), discordApp: $('aApp').value });
+function drawPeople() {
+  const box = $('aPeople'); box.textContent = '';
+  for (const p of people) {
+    const row = el('div', 'frow'), r = el('button', p.role === 'admin' ? 'sel' : '', p.role === 'admin' ? 'Admin' : 'Whitelist'), x = el('button', '', 'Odebrat');
+    r.title = 'Přepnout admin / whitelist';
+    r.onclick = async () => { p.role = p.role === 'admin' ? 'allow' : 'admin'; await saveAccess(); loadAccess(); };
+    x.onclick = async () => { if (await ask('Odebrat ' + (p.name || p.id) + '?')) { people = people.filter(o => o !== p); await saveAccess(); loadAccess(); } };
+    const a = el('a', '', p.name || p.id); a.style.cursor = 'default'; row.append(a, el('small', '', p.name ? p.id.replace(/^(license2?:.{8}).*/, '$1…') : ''), r, x); box.append(row);
+  }
+  if (!people.length) box.append(el('div', 'hint', 'Zatím nikdo. Klikni nahoře na Hrát a staneš se adminem.'));
+}
+async function addPerson(role) { const id = $('pId').value.trim(); if (!id) return $('pId').focus(); people = people.filter(p => p.id !== id && p.id !== 'discord:' + id).concat({ id, name: '', role }); const j = await saveAccess(); if (j && !/^Chyba/.test(j.msg)) $('pId').value = ''; loadAccess(); }
+$('pAllow').onclick = () => addPerson('allow'); $('pAdmin').onclick = () => addPerson('admin');
+$('pId').onkeydown = e => { if (e.key === 'Enter') addPerson('allow'); };
+$('aCopy').onclick = () => $('copy').onclick();
+$('aSave').onclick = saveAccess;
+function drawPublic(p) {
+  const e = $('aPublic'); e.hidden = !p; if (!p) return;
+  e.textContent = p === 'ne' ? 'Hráči bez Axis Hostu se teď nepřipojí, router nebo poskytovatel to nepovolil. Pošli jim Axis Host a kód.' : 'Hráči bez Axis Hostu: ve hře F8 a napsat connect ' + p;
+}
 </script>
-<div id="req" hidden><small>Chce se připojit do panelu</small><b id="reqName"></b><em id="reqMatch"></em><div><button id="reqNo">Odmítnout</button><button id="reqYes">Povolit</button></div></div>
+<div id="req" hidden><small id="reqKind"></small><b id="reqName"></b><em id="reqMatch"></em><div><button id="reqNo">Odmítnout</button><button id="reqMid">Pustit</button><button id="reqYes">Povolit</button></div></div>
 <script>
-let reqNow = null;
-function drawRequests(list) {
-  reqNow = list.find(r => r && r.match) || null; $('req').hidden = !reqNow;
-  if (reqNow) { $('reqName').textContent = reqNow.name; $('reqMatch').textContent = 'kód ' + reqNow.match; }
+// kdo klepe: kamos do panelu, nebo hrac do hry
+let reqNow = null, reqHide = 0;
+function drawRequests(req, joins) {
+  if (Date.now() < reqHide) return;
+  reqNow = req[0] ? { kind: 'panel', ...req[0] } : joins[0] ? { kind: 'game', ...joins[0] } : null; $('req').hidden = !reqNow;
+  if (!reqNow) return;
+  const g = reqNow.kind === 'game';
+  $('reqKind').textContent = g ? 'Chce hrát na serveru' : 'Chce spravovat server z panelu'; $('reqName').textContent = reqNow.name || reqNow.id;
+  $('reqMatch').textContent = g ? '' : 'kód ' + reqNow.match; $('reqMid').hidden = !g || mode0 === 'dev'; $('reqYes').textContent = g ? 'Pustit jako admina' : 'Povolit';
 }
-const answer = async allow => { const r = reqNow; if (!r) return; $('req').hidden = true; await act('/api/requests', { match: r.match, allow }); if ($('acc').classList.contains('on')) setTimeout(loadAccess, 2500); };
-$('reqYes').onclick = () => answer(true); $('reqNo').onclick = () => answer(false);
+let mode0 = 'dev';
+const answer = async how => {
+  const r = reqNow; if (!r) return; $('req').hidden = true; reqHide = Date.now() + 1500;
+  if (r.kind === 'game') await act('/api/join', { id: r.id, role: how === 'yes' ? 'admin' : how === 'mid' ? 'allow' : 'no' });
+  else await act('/api/requests', { match: r.match, allow: how === 'yes' });
+  if ($('acc').classList.contains('on')) loadAccess();
+};
+$('reqYes').onclick = () => answer('yes'); $('reqMid').onclick = () => answer('mid'); $('reqNo').onclick = () => answer('no');
 </script>
 </body>
 </html>

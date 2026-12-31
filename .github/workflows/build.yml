@@ -1,19 +1,44 @@
-name: build
+name: Axis Host
 on:
   push:
-    branches: [axis-host-app]
+    branches: [main, axis-host-app]
+    tags: ['v*']
 permissions:
   contents: read
 jobs:
-  probe:
+  windows:
     runs-on: windows-latest
+    timeout-minutes: 60
     steps:
+      - uses: actions/checkout@v5
+      - run: cargo build --release --locked
+        env: { RUSTFLAGS: '-C target-feature=+crt-static' }
       - shell: pwsh
-        run: |
-          cargo --version
-          Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction SilentlyContinue | Select-Object pv
-          $v = Invoke-RestMethod 'https://changelogs-live.fivem.net/api/changelog/versions/win32/server'
-          $v | ConvertTo-Json
-          $m = Invoke-RestMethod 'https://downloads.mariadb.org/rest-api/mariadb/11.4/latest/'
-          $m | ConvertTo-Json -Depth 8 | Select-String 'winx64' 
-          Get-MpComputerStatus | Select-Object AntivirusEnabled, RealTimeProtectionEnabled
+        run: ./ci/window.ps1
+      - run: python -X utf8 ci/windows.py
+        env: { AXIS_NO_UPNP: '1', PYTHONIOENCODING: utf-8 }
+      - shell: pwsh
+        run: New-Item out -ItemType Directory; Copy-Item target/release/axis-host.exe "out/AxisHost.exe"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: window, path: window.png }
+      - uses: actions/upload-artifact@v4
+        with: { name: AxisHost, path: out/AxisHost.exe }
+  internet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - run: cargo build --release --locked
+      - run: python3 ci/remote.py
+        env: { AXIS_NO_UPNP: '1' }
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, internet]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: AxisHost }
+      - run: gh release create "$GITHUB_REF_NAME" AxisHost.exe -R "$GITHUB_REPOSITORY" --title "Axis Host $GITHUB_REF_NAME" --notes "Stáhni **AxisHost.exe** a spusť ho. Nic dalšího není potřeba."
+        env: { GH_TOKEN: '${{ github.token }}' }

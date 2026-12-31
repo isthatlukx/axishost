@@ -152,6 +152,21 @@ local function connecting(src, name, deferrals)
         deferrals.presentCard(Card.Checking(name, checks, times, total, at()))
     end
 
+    -- neni na seznamu: hostiteli vyskoci okno v Axis Hostu a muze ho pustit rovnou
+    if failed and failed.key == 'access' and GetConvar('axis_panel_key', '') ~= '' then
+        local list = {}
+        for _, id in pairs(ids) do if not id:find('^ip:') then list[#list + 1] = id end end
+        local line = ('AXISJOIN %s %s %s %s'):format(GetConvar('axis_panel_key', ''), GetPlayerEndpoint(src) or '-', table.concat(list, ','), (name:gsub('[%c%^]', '')))
+        for i = 0, 179 do
+            if not Util.Connected(src) then return end
+            if i % 20 == 0 then print(line) end
+            deferrals.update(('%s\n\nWaiting for the host to let you in'):format(Config.ServerName) .. ('.'):rep(i % 3 + 1))
+            Wait(500)
+            prio = Priority.Resolve(src, ids)
+            if Mode.Allowed(prio, prio.roles, ids) then failed = nil break end
+        end
+    end
+
     if failed then
         Wait(2000)
         if failed.key == 'license' then
