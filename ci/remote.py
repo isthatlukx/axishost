@@ -13,7 +13,7 @@ ck('spojeno jen kodem', 'url' in r, r)
 if 'url' not in r: sys.exit(1)
 R, G = r['url'], r['gamePort']; print(r, 'cesta:', js(req(B + 'hub/state', tok=T))['link'])
 print(req(R + 'auth/request', {'name': 'Kamos CI'}))
-for _ in range(60):
+for _ in range(500):
     if js(req(R + 'auth/poll', {}))['state'] == 'ok': break
     time.sleep(1)
 m = re.search(rb"TOKEN = '(\w+)'", req(R)[1]); ck('panel kamose', m); K = m.group(1).decode()

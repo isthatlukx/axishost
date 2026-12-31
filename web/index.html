@@ -725,6 +725,7 @@ let ticks = 0;
 async function tick() {
   try {
     const s = await api('/api/state?since=' + since);
+    if (s.needKey) return location.href = '/#key';
     const changed = s.state !== state; state = s.state; since = s.seq; addLog([].concat(s.log || []));
     badge('state', s.state, names[s.state]);
     badge('db', s.dbRam ? 'on' : '', s.dbRam ? 'BĚŽÍ' : 'VYPNUTÁ');

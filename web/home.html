@@ -121,5 +121,6 @@ async function first() {
   if (S.update) { $('upd').hidden = false; $('updGo').textContent = 'Stáhnout novou verzi ' + S.update; }
 }
 first(); setTimeout(first, 6000);
+if (location.hash === '#key') { history.replaceState(null, '', '/'); $('bHost').click(); $('kErr').textContent = 'Tenhle klíč FiveM nezná. Zkopíruj ho znovu celý.'; }
 </script>
 </body></html>

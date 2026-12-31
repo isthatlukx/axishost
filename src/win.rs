@@ -33,6 +33,12 @@ pub fn window(rt: tokio::runtime::Runtime) {
     let icon = { let png = include_bytes!("../web/icon.rgba"); Icon::from_rgba(png.to_vec(), 64, 64).ok() };
     let win = WindowBuilder::new().with_title("Axis Host").with_inner_size(LogicalSize::new(1320.0, 840.0)).with_min_inner_size(LogicalSize::new(960.0, 620.0))
         .with_decorations(false).with_undecorated_shadow(true).with_window_icon(icon).with_visible(false).with_background_color((11, 11, 11, 255)).build(&el).unwrap();
+    // na malem monitoru se okno zmensi
+    if let Some(m) = win.current_monitor() {
+        let (a, b) = (m.size(), win.outer_size());
+        let (w, h) = (b.width.min(a.width * 94 / 100), b.height.min(a.height * 88 / 100));
+        if (w, h) != (b.width, b.height) { win.set_inner_size(tao::dpi::PhysicalSize::new(w, h)); }
+    }
     if let Some(m) = win.current_monitor() { let (a, b) = (m.size(), win.outer_size()); win.set_outer_position(tao::dpi::PhysicalPosition::new(m.position().x + (a.width.saturating_sub(b.width) / 2) as i32, m.position().y + (a.height.saturating_sub(b.height) / 2) as i32)); }
     let (p, a, h) = (el.create_proxy(), app.clone(), home.clone());
     let mut ctx = WebContext::new(Some(app.dir.join("webview")));

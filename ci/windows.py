@@ -20,6 +20,7 @@ ck('klic', req(B + 'hub/key', {'key': 'cfxk_ciTestKeyNotReal_123456'}, T)[0] == 
 r = req(B + 'api/power', {'action': 'start'}, T); print(r)
 time.sleep(45); s = js(req(B + 'api/state?since=0', tok=T)); print('\n'.join(x['t'] for x in s['log'])[-5000:]); print('stav', s['state'], 'ram', s['ram'], 'db', s['dbRam'])
 print('chyby', js(req(B + 'api/errors', tok=T))); ck('FXServer se spustil a pise do konzole', any('panel' not in x['t'] for x in s['log'])); ck('klic neni v konzoli', 'ciTestKey' not in json.dumps(s))
+ck('spatny klic se zahodi', not js(req(B + 'hub/state', tok=T))['hasKey'])
 req(B + 'api/power', {'action': 'stop'}, T)
 for _ in range(40):
     if js(req(B + 'api/state?since=0', tok=T))['state'] == 'off': break

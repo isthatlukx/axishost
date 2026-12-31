@@ -144,6 +144,11 @@ impl Host {
         drop(st);
         use std::io::Write;
         if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(self.dir.join("logs/console.log")) { let _ = writeln!(f, "{line}"); }
+        // spatny klic: zahodit a nechat zadat znovu (vypadek site klic nemaze)
+        if re!(r"(?i)Could not authenticate server license key.*(does not exist|invalid|revoked|expired|not valid)").is_match(&line) {
+            let _ = std::fs::remove_file(self.data().join("license.cfg"));
+            self.stop(false);
+        }
     }
     pub fn send(&self, cmd: &str) -> String {
         let cmd = cmd.replace(['\r', '\n'], " ").trim().to_string();
@@ -226,7 +231,7 @@ impl Host {
             "state": state, "cpu": st.cpu, "ram": st.ram, "dbRam": st.db_ram, "uptime": st.started.map(|t| t.elapsed().as_secs()).unwrap_or(0),
             "players": st.players.len(), "plist": st.players, "hitches": st.hitches.len(), "pcTotal": st.pc_total, "pcUsed": st.pc_used,
             "f8Ver": st.f8_ver, "errVer": st.err_ver, "errCount": st.errs.iter().filter(|e| e.1.level == "err").count(), "running": st.running, "auto": st.auto,
-            "log": st.log.iter().filter(|l| l.0 > since).map(|l| json!({ "i": l.0, "t": l.1 })).collect::<Vec<_>>(), "seq": st.seq, "public": st.public, "mode": mode,
+            "log": st.log.iter().filter(|l| l.0 > since).map(|l| json!({ "i": l.0, "t": l.1 })).collect::<Vec<_>>(), "seq": st.seq, "public": st.public, "mode": mode, "needKey": local && !crate::setup::has_key(&self.dir),
             "joins": st.joins.iter().map(|j| json!({ "id": j.id, "name": j.name })).collect::<Vec<_>>(),
         });
         if local { v["requests"] = json!(st.requests.iter().filter(|r| r.state == "wait").map(|r| json!({ "match": r.code, "name": r.name })).collect::<Vec<_>>()); }
