@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:transparent;font-family:"Segoe UI",Arial,sans-serif;color:#ededed;overflow:hidden;user-select:none}
+.box{background:rgba(18,18,18,.95);border:1px solid rgba(255,255,255,.07);border-radius:1.2vh}
+#menu{position:fixed;left:2vh;top:12vh;width:34vh;padding:1.2vh;display:none}
+.head{display:flex;flex-direction:column;align-items:center;padding:1vh 0 1.4vh}
+.head img{height:6vh}
+.tags{display:flex;gap:.6vh;margin-top:.8vh;min-height:2vh}
+.tag{font-size:1.1vh;font-weight:700;letter-spacing:.1em;padding:.2vh .8vh;border-radius:.5vh;background:#ededed;color:#111}
+.row{display:flex;align-items:center;gap:1.2vh;padding:0 1.2vh;height:4.2vh;border-radius:.8vh;font-size:1.55vh;border:1px solid transparent}
+.row svg{width:2vh;height:2vh;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.75;flex:none}
+.row.on{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
+.row.on svg{opacity:1}
+.row span{white-space:nowrap}.row em{font-style:normal;color:#8f8f8f}
+.row .arr{margin-left:auto;color:#8f8f8f;letter-spacing:.5vh;font-size:1.4vh}
+.foot{border-top:1px solid rgba(255,255,255,.07);margin-top:.8vh;padding-top:.9vh;text-align:center;font-size:1.15vh;color:#777}
+#input{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);width:44vh;padding:2vh;display:none}
+#input b{font-size:1.7vh}
+#input input{width:100%;margin-top:1.2vh;background:#0c0c0c;border:1px solid rgba(255,255,255,.12);border-radius:.8vh;color:#fff;font-size:1.6vh;padding:1.1vh;outline:0}
+#input small{display:block;margin-top:.9vh;color:#777;font-size:1.15vh}
+#toast{position:fixed;left:2vh;bottom:26vh;padding:1vh 1.6vh;font-size:1.45vh;display:none;max-width:45vh}
+</style></head><body>
+<div id="menu" class="box"><div class="head"><img src="logo.png"><div class="tags" id="tags"></div></div><div id="rows"></div>
+<div class="foot">↑↓ ←→ výběr · Enter · Backspace zavřít</div></div>
+<div id="input" class="box"><b id="title"></b><input id="field" spellcheck="false"><small>Enter potvrdit · Esc zrušit</small></div>
+<div id="toast" class="box"></div>
+<script>
+const $ = id => document.getElementById(id);
+const P = {
+  move:'M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3',
+  pin:'M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 8v4M10 10h4', flag:'M5 21V4h11l-2 4 2 4H5',
+  copy:'M9 9h11v11H9zM5 15H4V4h11v1', car:'M4 16v-5l2-5h12l2 5v5H4zM4 11h16M7 16v3M17 16v3',
+  heart:'M12 20 4 12a5 5 0 0 1 8-6 5 5 0 0 1 8 6z', plus:'M9 4h6v5h5v6h-5v5H9v-5H4V9h5z',
+  area:'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z'
+};
+function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function menu(d){
+  $('menu').style.display = d.open ? 'block' : 'none';
+  $('tags').textContent = '';
+  if (d.noclip) $('tags').append(el('span','tag','NOCLIP'));
+  if (d.god) $('tags').append(el('span','tag','GOD'));
+  $('rows').textContent = '';
+  d.items.forEach((it, i) => {
+    const r = el('div','row' + (i + 1 === d.sel ? ' on' : ''));
+    r.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + P[it.icon] + '"/></svg>';
+    const s = el('span', '', it.value ? it.label + ': ' : it.label);
+    if (it.value) s.append(el('em','',it.value));
+    r.append(s);
+    if (it.value) r.append(el('span','arr','‹ ›'));
+    $('rows').append(r);
+  });
+}
+function done(value){
+  $('input').style.display = 'none';
+  fetch('https://' + GetParentResourceName() + '/input', { method:'POST', body: JSON.stringify({ value }) });
+}
+$('field').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); done($('field').value.trim()); }
+  if (e.key === 'Escape') { e.preventDefault(); done(''); }
+});
+let timer;
+addEventListener('message', e => {
+  const d = e.data;
+  if (d.type === 'menu') menu(d);
+  if (d.type === 'input') {
+    $('title').textContent = d.title; $('field').placeholder = d.placeholder; $('field').value = '';
+    $('input').style.display = 'block'; setTimeout(() => $('field').focus(), 60);
+  }
+  if (d.type === 'toast') { $('toast').textContent = d.text; $('toast').style.display = 'block'; clearTimeout(timer); timer = setTimeout(() => $('toast').style.display = 'none', 3000); }
+  if (d.type === 'copy') { const t = el('textarea'); t.value = d.text; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); }
+});
+</script></body></html>

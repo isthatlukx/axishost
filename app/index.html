@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="axis-panel-2">
+<title>AXIS panel</title>
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#141414">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<style>
+  :root { --acc:#34d399; --bg:#101116; --card:#181a20; --card2:#1f2229; --line:#2a2d36; --line2:#3a3e47; --mut:#8a8e96; --txt:#eceef0; --ok:#4ade80; --bad:#f87171; --warn:#fbbf24; --info:#93c5fd; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body { background: var(--bg); color: var(--txt); font: 14px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; display: grid; grid-template-columns: 250px minmax(0, 1fr) 270px; height: 100vh; overflow: hidden; }
+  svg.i { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  button { font: inherit; color: var(--txt); background: var(--card2); border: 1px solid var(--line); border-radius: 9px; padding: 8px 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: .15s; }
+  button:hover:not(:disabled) { border-color: var(--line2); background: #212328; }
+  button:disabled { opacity: .35; cursor: default; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid #6b7280; outline-offset: 1px; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; } ::-webkit-scrollbar-thumb { background: #2a2c31; border-radius: 8px; border: 2px solid var(--bg); }
+
+  aside { padding: 16px; display: flex; flex-direction: column; gap: 14px; overflow: auto; border-right: 1px solid var(--line); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 6px 18px #0000002e; }
+  .brand { display: flex; align-items: center; gap: 12px; padding: 6px 6px 4px; }
+  .brand img { width: 34px; } .brand b { display: block; letter-spacing: .28em; font-size: 15px; } .brand small { color: var(--mut); font-size: 12px; }
+  nav { padding: 8px; display: flex; flex-direction: column; gap: 2px; }
+  nav button { justify-content: flex-start; gap: 12px; border-color: transparent; background: none; padding: 10px 12px; color: #c3c6cc; font-weight: 500; }
+  nav button.on { background: #2a2d34; color: #fff; box-shadow: inset 3px 0 0 var(--acc); }
+  .ctl { padding: 14px; }
+  .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .actions button { height: 38px; padding: 0; }
+  #bStart:not(:disabled) { color: var(--ok); } #bStop:not(:disabled) { color: var(--bad); }
+  .kv { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; color: var(--mut); }
+  .kv b { color: var(--txt); font-weight: 600; font-variant-numeric: tabular-nums; }
+  em.num { font-style: normal; }
+  .badge { font-size: 11px; font-weight: 700; letter-spacing: .08em; padding: 2px 9px; border-radius: 6px; background: #26282d; color: var(--mut); }
+  .badge.on { background: var(--ok); color: #05250f; } .badge.starting, .badge.stopping { background: var(--warn); color: #2b1d00; } .badge.off, .badge.lost { background: #3a1d1f; color: var(--bad); }
+  .exit { margin-top: auto; background: none; color: var(--mut); }
+
+  main { display: flex; flex-direction: column; min-height: 0; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 18px 26px 0; }
+  h1 { font-size: 20px; font-weight: 600; }
+  .connect { font: 12.5px Consolas, monospace; color: var(--mut); }
+  section { display: none; flex: 1; min-height: 0; flex-direction: column; gap: 14px; padding: 18px 26px 22px; } section.on { display: flex; animation: in .2s ease; }
+  @keyframes in { from { opacity: 0; transform: translateY(5px); } }
+  #dash { overflow: auto; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .stat { padding: 14px 16px; } .stat label { display: flex; align-items: center; gap: 8px; color: var(--mut); font-size: 12.5px; }
+  .stat strong { display: block; font-size: 25px; font-weight: 600; margin-top: 8px; font-variant-numeric: tabular-nums; white-space: nowrap; } .stat strong small { font-size: 13px; color: var(--mut); font-weight: 400; margin-left: 4px; }
+  .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .chart { padding: 16px; } .chart h2 { font-size: 13px; font-weight: 600; margin-bottom: 10px; display: flex; justify-content: space-between; } .chart h2 span { color: var(--mut); font-weight: 400; }
+  canvas { display: block; width: 100%; height: 170px; }
+  .tip { padding: 14px 16px; color: var(--mut); display: flex; gap: 10px; align-items: center; } .tip b { color: var(--txt); }
+
+  .bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .search { flex: 1; display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; color: var(--mut); min-width: 220px; }
+  .search input { flex: 1; background: none; border: 0; outline: 0; color: var(--txt); font: inherit; padding: 10px 0; }
+  .check { display: flex; align-items: center; gap: 8px; color: var(--mut); cursor: pointer; user-select: none; }
+  .check input { appearance: none; width: 32px; height: 18px; border-radius: 9px; background: #2a2c31; position: relative; cursor: pointer; transition: .15s; }
+  .check input::after { content: ''; position: absolute; width: 14px; height: 14px; left: 2px; top: 2px; border-radius: 50%; background: #c9ccd1; transition: .15s; }
+  .check input:checked { background: var(--ok); } .check input:checked::after { left: 16px; background: #fff; }
+  #res > * { width: 100%; max-width: 860px; margin-inline: auto; }
+  .toolbar { padding: 12px 14px; display: flex; flex-direction: column; gap: 11px; border-top: 2px solid var(--acc); }
+  .toolbar .bar { gap: 16px; } .toolbar .search { background: var(--card2); } .toolbar .bar button { padding: 5px 12px; font-size: 12.5px; }
+  .grow { flex: 1; }
+  #list { overflow: auto; min-height: 0; flex: 1; display: flex; flex-direction: column; gap: 14px; padding-right: 4px; }
+  .group { flex: none; overflow: hidden; }
+  .ghead { width: 100%; border: 0; border-radius: 0; padding: 10px 14px; background: #23262d; font: 600 13.5px Consolas, "Cascadia Mono", monospace; position: relative; }
+  .ghead:hover:not(:disabled) { background: #2a2e36; }
+  .ghead span { position: absolute; right: 14px; color: var(--mut); font: 12px "Segoe UI", sans-serif; }
+  .ghead svg { transition: .15s; } .group.closed .ghead svg { transform: rotate(-90deg); } .group.closed .res { display: none; }
+  .res { display: flex; align-items: center; gap: 11px; padding: 8px 12px 8px 14px; border-top: 1px solid var(--line); min-height: 48px; }
+  .res:hover { background: #1b1e23; }
+  .info { flex: 1; min-width: 0; } .info .n { font-weight: 600; color: var(--acc); } .res.down .n { color: #c3c6cc; }
+  .info i { color: var(--mut); font-size: 12px; margin-left: 6px; }
+  .info p { color: var(--mut); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tag { font-size: 11px; color: var(--warn); border: 1px solid #fbbf2455; border-radius: 6px; padding: 1px 7px; margin-left: 8px; }
+  .tag.bad { color: var(--bad); border-color: #f8717166; }
+  .dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: #4b4f58; } .dot.up { background: var(--ok); box-shadow: 0 0 8px #4ade8088; }
+  .res button { padding: 3px 10px; font-size: 12px; gap: 5px; background: transparent; border-radius: 7px; min-height: 26px; }
+  .res button svg { width: 12px; height: 12px; }
+  .res .b-restart { color: var(--warn); border-color: #fbbf2450; } .res .b-stop { color: var(--bad); border-color: #f8717150; } .res .b-start { color: var(--ok); border-color: #4ade8055; }
+  .res .b-ico { padding: 3px 7px; border-color: transparent; color: #6b7079; } .res .b-ico.on { color: var(--warn); } .res .b-ico.on svg { fill: currentColor; }
+  .rail { border-left: 1px solid var(--line); padding: 16px; display: flex; flex-direction: column; gap: 14px; overflow: auto; }
+  .rail .card { padding: 14px; } .rail h2 { font-size: 12px; font-weight: 600; color: var(--mut); text-transform: uppercase; letter-spacing: .08em; display: flex; justify-content: space-between; margin-bottom: 8px; }
+  .row { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; font-size: 13px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+  .row span:last-child { color: var(--mut); } .none { color: var(--mut); font-size: 13px; }
+  #issues .row { flex-direction: column; gap: 0; } #issues .row span:last-child { font-size: 12px; }
+  .empty { color: var(--mut); text-align: center; padding: 40px; }
+
+  #log { flex: 1; min-height: 0; overflow: auto; background: #07080a; padding: 14px 16px; font: 12.5px/1.55 Consolas, "Cascadia Mono", monospace; white-space: pre-wrap; word-break: break-word; color: #c9ccd1; }
+  .err { color: var(--bad); } .wrn { color: var(--warn); } .cmd { color: var(--info); }
+  .cmdline { display: flex; gap: 10px; } .cmdline .search input { font-family: Consolas, monospace; }
+
+  .editor { flex: 1; min-height: 0; display: flex; overflow: hidden; background: #07080a; }
+  .editor pre, .editor textarea { font: 13px/20px Consolas, "Cascadia Mono", monospace; padding: 14px 12px; }
+  #nums { color: #4b4f57; text-align: right; min-width: 52px; overflow: hidden; border-right: 1px solid var(--line); user-select: none; }
+  #cfgText { flex: 1; resize: none; white-space: pre; background: none; color: var(--txt); border: 0; outline: 0; }
+  .dirty { color: var(--warn); font-size: 12.5px; margin-right: auto; }
+
+  nav .num { margin-left: auto; background: var(--bad); color: #2a0808; font-size: 11px; font-weight: 700; border-radius: 9px; padding: 0 7px; } nav .num:empty { display: none; }
+  .hero { display: flex; align-items: center; gap: 16px; padding: 18px 20px; flex: none; }
+  .hero .orb { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: #34d39922; color: var(--ok); } .hero .orb svg { width: 22px; height: 22px; }
+  .hero b { display: block; font-size: 17px; } .hero span { color: var(--mut); } .hero button { margin-left: auto; }
+  .hero.bad { border-color: #f8717155; } .hero.bad .orb { background: #f8717122; color: var(--bad); }
+  .hero.idle .orb { background: #fbbf2422; color: var(--warn); }
+  #err > * { width: 100%; max-width: 920px; margin-inline: auto; }
+  #errList { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
+  .egroup { flex: none; overflow: hidden; }
+  .ehead { display: flex; align-items: center; gap: 10px; padding: 11px 14px; background: var(--card2); }
+  .ehead b { font: 600 14px Consolas, monospace; } .ehead span { color: var(--mut); font-size: 12.5px; margin-right: auto; }
+  .ehead button, .toolbar .bar button.main { padding: 4px 11px; font-size: 12.5px; }
+  .eitem { padding: 10px 14px; border-top: 1px solid var(--line); border-left: 3px solid var(--bad); }
+  .eitem.warn { border-left-color: var(--warn); } .eitem.info { border-left-color: #555a66; opacity: .75; }
+  .eitem pre { font: 12.5px/1.5 Consolas, monospace; white-space: pre-wrap; word-break: break-word; user-select: text; } .eitem pre.d { color: var(--mut); }
+  .eitem small { color: var(--mut); font-size: 11.5px; }
+  #errCopy { background: var(--acc); color: #05250f; border-color: var(--acc); font-weight: 600; }
+  #toast { position: fixed; right: 22px; bottom: 82px; max-width: 420px; background: #1d1f24; border: 1px solid var(--line2); border-radius: 12px; padding: 12px 16px; box-shadow: 0 12px 30px #000a; opacity: 0; transform: translateY(8px); transition: .25s; pointer-events: none; z-index: 5; }
+  #toast.on { opacity: 1; transform: none; }
+  dialog { margin: auto; background: var(--card); color: var(--txt); border: 1px solid var(--line2); border-radius: 14px; padding: 22px; width: 340px; }
+  dialog::backdrop { background: #000a; } dialog p { margin-bottom: 18px; font-size: 15px; } dialog div { display: flex; gap: 10px; justify-content: flex-end; } #yes { background: #eceef0; color: #0b0c0e; }
+  @media (max-width: 1250px) { body { grid-template-columns: 230px minmax(0, 1fr); } .rail { display: none; } }
+  @media (max-width: 1100px) { .stats { grid-template-columns: 1fr 1fr; } .charts { grid-template-columns: 1fr; } }
+
+  /* cisty neutralni vzhled */
+  :root { color-scheme: dark; --bg:#141414; --card:#1b1b1b; --card2:#222; --line:#ffffff0f; --line2:#ffffff24; --mut:#8f8f8f; --txt:#ededed; }
+  .card { box-shadow: none; border-radius: 14px; }
+  aside { background: #101010; border-right: 1px solid var(--line); gap: 18px; }
+  aside nav.card, aside .ctl { background: none; border: 0; border-radius: 0; padding: 0; }
+  aside .ctl { border-top: 1px solid var(--line); padding: 16px 6px 0; }
+  nav button.on { background: #222; box-shadow: none; } nav button:hover:not(:disabled) { background: #1b1b1b; border-color: transparent; }
+  .rail { border-left: 0; padding-left: 0; }
+  body.norail { grid-template-columns: 250px minmax(0, 1fr); } body.norail .rail { display: none; }
+  .toolbar { border-top: 1px solid var(--line); }
+  .ghead, .ehead { background: #202020; } .ghead:hover:not(:disabled) { background: #262626; } .res:hover { background: #1f1f1f; }
+  .connect { background: none; } .exit { border-color: transparent; }
+  .hero { background: #1b1b1b; }
+  #log, .editor { background: #0f0f0f; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; } ::-webkit-scrollbar-thumb { background: #2c2c2c; border: 0; }
+  #drag { display: none; }
+  @media (display-mode: window-controls-overlay) {
+    body { padding-top: env(titlebar-area-height, 33px); }
+    #drag { display: block; position: fixed; z-index: 9; left: env(titlebar-area-x, 0); top: 0; width: env(titlebar-area-width, 100%); height: env(titlebar-area-height, 33px); -webkit-app-region: drag; app-region: drag; }
+  }
+</style>
+<style>
+#files.on,#dbt.on,#acc.on{display:flex;flex-direction:column;gap:12px;overflow:auto}
+.crumbs button{margin-right:4px}.frow{display:flex;gap:10px;align-items:center;padding:6px 4px;border-bottom:1px solid #262626}.frow a{flex:1;cursor:pointer;display:flex;gap:10px;align-items:center}.frow a .i{width:16px;height:16px;opacity:.75}.frow a.d .i{opacity:1}
+#fText{width:100%;height:46vh;font:12px/1.6 Consolas,monospace}#dSql{width:100%;height:80px;font:12px Consolas,monospace}
+#fText,#dSql,.field input,.field textarea{background:#101010;color:#e8e8e8;border:1px solid #2a2a2a;border-radius:8px;padding:8px;box-sizing:border-box}
+#acc .card,#fEdit,#dbt>.card{padding:18px;flex:none}#acc h2{margin:0 0 6px;font-size:15px}#fList{padding:4px 14px;flex:none}.field{display:flex;flex-direction:column;gap:6px;margin:12px 0}.scroll{overflow:auto;max-height:50vh;flex:none}
+#dGrid{border-collapse:collapse;font-size:12px}#dGrid td,#dGrid th{border:1px solid #2a2a2a;padding:4px 8px;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+#dTables{flex-wrap:wrap}button.sel,#dTables button.on{background:#e8e8e8;color:#111}.hint{opacity:.6;font-size:12px}
+
+  /* notifikace */
+  #toast { position: fixed; left: 50%; right: auto; bottom: auto; top: 14px; z-index: 30; display: flex; align-items: center; gap: 12px; min-width: 260px; max-width: 460px; padding: 11px 18px 13px 12px; background: #1e1e1e; border: 1px solid var(--line2); border-radius: 14px; box-shadow: 0 14px 34px #0009; overflow: hidden; opacity: 0; transform: translate(-50%, -14px); transition: opacity .22s, transform .22s; pointer-events: none; }
+  #toast.on { opacity: 1; transform: translate(-50%, 0); }
+  #toast i { flex: none; width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: #34d3991f; color: #34d399; }
+  #toast i svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  #toast b { display: block; font-weight: 600; font-size: 13.5px; } #toast small { display: block; color: var(--mut); font-size: 12px; margin-top: 1px; }
+  #toast u { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: #34d399; opacity: .7; transform-origin: left; }
+  #toast.on u { animation: drain 3.8s linear forwards; }
+  #toast.bad i { background: #f871711f; color: #f87171; } #toast.bad u { background: #f87171; }
+  #toast.info i { background: #ffffff12; color: #ededed; } #toast.info u { background: #ededed; }
+  @keyframes drain { to { transform: scaleX(0); } }
+  #win { position: fixed; top: 19px; right: 12px; z-index: 20; display: flex; gap: 2px; }
+  #win button { width: 34px; height: 30px; padding: 0; background: none; border: 0; border-radius: 9px; color: #8f8f8f; cursor: pointer; display: grid; place-items: center; }
+  #win button:hover:not(:disabled) { background: #262626; color: #fff; }
+  #win button[data-win=close]:hover:not(:disabled) { background: #f87171; color: #1c0606; }
+  #win svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; }
+  body.app .rail { padding-top: 50px; }
+  body.app.norail header { padding-right: 140px; }
+  @media (max-width: 1250px) { body.app header { padding-right: 140px; } }
+  header { min-height: 56px; padding-top: 12px; }
+  .brand { padding: 4px 6px 6px; gap: 13px; }
+  dialog input { width: 100%; margin: -4px 0 18px; padding: 11px 13px; background: #101010; color: var(--txt); border: 1px solid var(--line2); border-radius: 10px; font: inherit; }
+  /* soubory, databaze, pristup */
+  #files > *, #dbt > * { width: 100%; max-width: 1040px; margin-inline: auto; }
+  #acc.on { gap: 16px; padding-top: 22px; }
+  #acc > .card { width: 100%; max-width: 680px; margin-inline: auto; padding: 24px 28px; flex: none; }
+  #acc h2 { display: flex; align-items: center; gap: 10px; font-size: 15px; margin: 0 0 4px; }
+  #acc .field { display: flex; flex-direction: column; gap: 8px; margin: 18px 0 0; color: #c3c6cc; font-size: 13px; }
+  #acc .field input, #acc .field textarea { width: 100%; padding: 11px 14px; border-radius: 10px; background: #111; border: 1px solid #2a2a2a; color: var(--txt); font: 14px/1.5 "Segoe UI", sans-serif; resize: vertical; }
+  #acc .field input:focus, #acc .field textarea:focus { border-color: #34d39988; outline: 0; }
+  #acc .field small { color: var(--mut); font-size: 12px; }
+  .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: #111; border: 1px solid #2a2a2a; border-radius: 12px; }
+  .modes button { border: 0; background: none; color: var(--mut); padding: 9px; }
+  .modes button.sel, .modes button.sel:hover:not(:disabled) { background: #34d39922; color: #34d399; font-weight: 600; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .foot { display: flex; justify-content: flex-end; margin-top: 22px; }
+  #acc .save { background: var(--acc); color: #05250f; border-color: var(--acc); font-weight: 600; padding: 10px 22px; }
+  #acc .frow { padding: 10px 2px; } #acc .hint { margin-top: 14px; }
+  #fList .frow { padding: 9px 4px; } .frow:last-child { border-bottom: 0; } .frow button { padding: 4px 11px; font-size: 12.5px; }
+  /* minimalisticka notifikace */
+  #toast { min-width: 0; gap: 9px; padding: 8px 14px; border-radius: 999px; box-shadow: 0 6px 18px #0006; }
+  #toast i { width: 6px; height: 6px; border-radius: 50%; background: #34d399; }
+  #toast i svg, #toast u { display: none; }
+  #toast b { font-weight: 500; font-size: 12.5px; } #toast small { font-size: 11.5px; }
+  #toast.bad i { background: #f87171; } #toast.info i { background: #8a8a8a; }
+</style>
+</head>
+<body class="norail">
+<div id="drag"></div>
+<svg style="display:none">
+  <symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><path d="M3.5 7 12 11.5 20.500 7M12 11.5v10"/></symbol>
+  <symbol id="i-term" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M12 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6"/><path d="M17.500 3.500a2.100 2.100 0 0 1 3 3L12 15l-4 1 1-4z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.500v15l12-7.500z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.500 6.500a8 8 0 1 0 11 0"/></symbol>
+  <symbol id="i-re" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.700L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+  <symbol id="i-ram" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 11v2M12 11v2M17 11v2M7 17v3M12 17v3M17 17v3"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4.500a4 4 0 0 1 0 7M18 15a6 6 0 0 1 4 6"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-13h-7z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8M7 21v-7h10v7"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-bug" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6zM9 12l2 2 4-4"/></symbol>
+  <symbol id="i-pad" viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 5 5v2a3 3 0 0 1-5.5 1.700L15.5 14h-7l-1 1.700A3 3 0 0 1 2 14v-2a5 5 0 0 1 5-5zM7 10v3M5.5 11.5h3M16 11h.01M18 13h.01"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+</svg>
+
+<aside>
+  <div class="brand"><img src="logo.png" alt=""><div><b>AXIS</b><small>Dev hosting</small></div></div>
+  <nav class="card">
+    <button data-tab="dash" class="on"><svg class="i"><use href="#i-dash"/></svg>Dashboard</button>
+    <button data-tab="con"><svg class="i"><use href="#i-term"/></svg>Live konzole</button>
+    <button data-tab="err"><svg class="i"><use href="#i-bug"/></svg>Chyby<em class="num" id="errNum"></em></button>
+    <button data-tab="f8"><svg class="i"><use href="#i-pad"/></svg>F8 (hra)</button>
+    <button data-tab="res"><svg class="i"><use href="#i-box"/></svg>Resources</button>
+    <button data-tab="cfg"><svg class="i"><use href="#i-file"/></svg>CFG editor</button>
+  </nav>
+  <div class="card ctl">
+    <div class="actions">
+      <button id="bStart" data-power="start" title="Zapnout server"><svg class="i"><use href="#i-play"/></svg></button>
+      <button id="bRestart" data-power="restart" title="Restartovat server"><svg class="i"><use href="#i-re"/></svg></button>
+      <button id="bStop" data-power="stop" title="Vypnout server"><svg class="i"><use href="#i-stop"/></svg></button>
+    </div>
+    <div class="kv">Server <span class="badge" id="state">...</span></div>
+    <div class="kv">Uptime <b id="up">-</b></div>
+    <div class="kv">Databáze <span class="badge" id="db">-</span></div>
+    <div class="kv">Resources <b id="resCount">-</b></div>
+  </div>
+  <nav class="card">
+    <button data-tab="files"><svg class="i"><use href="#i-folder"/></svg>Soubory</button>
+    <button data-tab="dbt"><svg class="i"><use href="#i-db"/></svg>Databáze</button>
+    <button data-tab="acc"><svg class="i"><use href="#i-shield"/></svg>Přístup</button>
+  </nav>
+  <button class="exit" data-power="exit"><svg class="i"><use href="#i-x"/></svg>Ukončit panel</button>
+</aside>
+
+<main>
+  <header><h1 id="title">Dashboard</h1><button class="connect" id="copy" title="Zkopírovat">F8 → connect 127.0.0.1</button></header>
+
+  <section id="dash" class="on">
+    <div class="card hero idle" id="hero"><div class="orb"><svg class="i"><use id="heroIc" href="#i-zap"/></svg></div><div><b id="heroT">Načítám...</b><span id="heroS"></span></div><button id="heroBtn" hidden>Zobrazit chyby</button></div>
+    <div class="stats">
+      <div class="card stat"><label><svg class="i"><use href="#i-users"/></svg>Hráči</label><strong id="players">0</strong></div>
+      <div class="card stat"><label><svg class="i"><use href="#i-cpu"/></svg>CPU serveru</label><strong id="cpu">0<small>%</small></strong></div>
+      <div class="card stat"><label><svg class="i"><use href="#i-ram"/></svg>RAM serveru</label><strong id="ram">0<small>MB</small></strong></div>
+      <div class="card stat"><label><svg class="i"><use href="#i-zap"/></svg>Záseky za 5 min</label><strong id="hit">0</strong></div>
+    </div>
+    <div class="charts">
+      <div class="card chart"><h2>CPU <span>poslední 2 min</span></h2><canvas id="cCpu"></canvas></div>
+      <div class="card chart"><h2>Paměť <span>poslední 2 min</span></h2><canvas id="cRam"></canvas></div>
+    </div>
+    <div class="stats" style="grid-template-columns:1fr 1fr">
+      <div class="card stat"><label>RAM databáze</label><strong id="dbram">0<small>MB</small></strong></div>
+      <div class="card stat"><label>RAM celého PC</label><strong id="pc">-</strong></div>
+    </div>
+    <div class="card tip"><svg class="i"><use href="#i-zap"/></svg><span>Zátěž jednotlivých scriptů uvidíš ve hře: <b>F8</b> a příkaz <b>resmon 1</b>.</span></div>
+  </section>
+
+  <section id="err">
+    <div class="card toolbar">
+      <div class="bar">
+        <label class="check"><input type="checkbox" id="showInfo">ukázat i neškodné</label>
+        <span class="grow"></span>
+        <button class="main" id="errClear"><svg class="i"><use href="#i-trash"/></svg>Vymazat</button>
+        <button class="main" id="errCopy">Kopírovat všechno pro Claude</button>
+      </div>
+    </div>
+    <div id="errList"></div>
+  </section>
+
+  <section id="f8">
+    <div class="card toolbar">
+      <div class="bar">
+        <span>Chyby a varování z F8 ve hře</span>
+        <span class="grow"></span>
+        <button class="main" id="f8Clear"><svg class="i"><use href="#i-trash"/></svg>Vymazat</button>
+        <button class="main" id="f8Copy">Kopírovat všechno pro Claude</button>
+      </div>
+    </div>
+    <div class="card"><pre id="f8Log" style="margin:0;max-height:calc(100vh - 230px);overflow:auto;white-space:pre-wrap;word-break:break-word;user-select:text;font-size:12px;line-height:1.6"></pre></div>
+  </section>
+
+  <section id="res">
+    <div class="card toolbar">
+      <div class="search"><svg class="i"><use href="#i-search"/></svg><input id="find" placeholder="Hledat resource...  (Ctrl+K)"></div>
+      <div class="bar">
+        <label class="check"><input type="checkbox" id="onlyOff">jen vypnuté</label>
+        <label class="check" title="Po uložení souboru se script sám restartuje"><input type="checkbox" id="auto">auto-restart po uložení</label>
+        <span class="grow"></span>
+        <button id="expand">Sbalit vše</button>
+        <button id="reload"><svg class="i"><use href="#i-re"/></svg>Obnovit</button>
+      </div>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <section id="con">
+    <div class="bar">
+      <div class="search"><svg class="i"><use href="#i-search"/></svg><input id="logFind" placeholder="Filtrovat výpis..."></div>
+      <label class="check"><input type="checkbox" id="onlyErr">jen chyby a varování</label>
+      <button id="clear"><svg class="i"><use href="#i-trash"/></svg>Vyčistit</button>
+    </div>
+    <div id="log" class="card"></div>
+    <div class="cmdline">
+      <div class="search"><svg class="i"><use href="#i-term"/></svg><input id="cmd" placeholder="Příkaz, např. restart axis_hud   (Enter, šipka nahoru = historie)"></div>
+    </div>
+  </section>
+
+  <section id="files">
+    <div class="card toolbar"><div class="bar">
+      <span id="fPath" class="crumbs"></span><span class="grow"></span>
+      <button class="main" id="fNewFile">Nový soubor</button><button class="main" id="fNewDir">Nová složka</button>
+      <button class="main" id="fUp">Nahrát soubory</button><input type="file" id="fInput" multiple hidden>
+    </div></div>
+    <div class="card list" id="fList"></div>
+    <div class="card" id="fEdit" hidden>
+      <div class="bar"><b id="fName"></b><span class="grow"></span><button id="fClose">Zavřít</button><button class="main" id="fSave">Uložit (Ctrl+S)</button></div>
+      <textarea id="fText" spellcheck="false" wrap="off"></textarea>
+    </div>
+    <p class="hint">Přetáhni sem soubory nebo celé složky. Smazané věci jdou do koše (runtime/trash).</p>
+  </section>
+
+  <section id="dbt">
+    <div class="card toolbar"><div class="bar" id="dTables"></div></div>
+    <div class="card scroll"><table id="dGrid"></table></div>
+    <div class="bar"><button id="dPrev">Předchozí</button><button id="dNext">Další</button><span id="dInfo"></span></div>
+    <div class="card"><textarea id="dSql" spellcheck="false" placeholder="SQL, např. SELECT * FROM users"></textarea><div class="bar"><span class="grow"></span><button class="main" id="dRun">Spustit SQL</button></div></div>
+  </section>
+
+  <section id="acc">
+    <div class="card">
+      <h2><svg class="i"><use href="#i-shield"/></svg>Kdo se může připojit do hry</h2>
+      <label class="field">Jméno serveru<input id="aTitle" maxlength="28" placeholder="FiveM Server"><small>Uvidí ho hráči při připojování.</small></label>
+      <div class="field">Režim<div class="modes"><button data-mode="dev">DEV TIME</button><button data-mode="whitelist">Whitelist</button><button data-mode="open">Otevřeno všem</button></div></div>
+      <label class="field">Zpráva při DEV TIME<input id="aNote" maxlength="90"></label>
+      <div class="two">
+        <label class="field">Admini<textarea id="aAdmins" rows="5" placeholder="Discord ID, fivem:123 nebo license:…  (jedno na řádek)"></textarea></label>
+        <label class="field">Whitelist<textarea id="aAllow" rows="5" placeholder="Discord ID, fivem:123 nebo license:…  (jedno na řádek)"></textarea></label>
+      </div>
+      <div class="foot"><button class="save" id="aSave">Uložit změny</button></div>
+    </div>
+    <div class="card">
+      <h2><svg class="i"><use href="#i-users"/></svg>Účty do panelu</h2>
+      <div id="aUsers"></div>
+      <p class="hint">Kamarád se přihlásí bez hesla: přidej ho mezi adminy, ve hře napíše do F8 <b>panel</b>.<br>Účet se jménem a heslem je jen záloha. Zvací kód (platí jednou): <b id="aInvite"></b></p>
+    </div>
+  </section>
+
+  <section id="cfg">
+    <div class="bar">
+      <span class="dirty" id="dirty">&nbsp;</span>
+      <button id="cfgLoad"><svg class="i"><use href="#i-re"/></svg>Načíst znovu</button>
+      <button id="cfgSave"><svg class="i"><use href="#i-save"/></svg>Uložit (Ctrl+S)</button>
+    </div>
+    <div class="editor card"><pre id="nums">1</pre><textarea id="cfgText" spellcheck="false" wrap="off"></textarea></div>
+  </section>
+</main>
+
+<div class="rail">
+  <div class="card"><h2>Hráči <span id="pCount">0</span></h2><div id="plist"><div class="none">Nikdo není připojený</div></div></div>
+  <div class="card"><h2>Problémy <span id="iCount">0</span></h2><div id="issues"><div class="none">Všechno v pohodě</div></div></div>
+</div>
+
+<div id="toast"></div>
+<div id="win" hidden>
+  <button data-win="min" title="Minimalizovat"><svg viewBox="0 0 12 12"><path d="M2 6.5h8"/></svg></button>
+  <button data-win="max" title="Maximalizovat"><svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" rx="1.5"/></svg></button>
+  <button data-win="close" title="Zavřít okno (server běží dál)"><svg viewBox="0 0 12 12"><path d="m3 3 6 6M9 3 3 9"/></svg></button>
+</div>
+<dialog id="ask"><p id="askText"></p><div><button id="no">Zrušit</button><button id="yes">Potvrdit</button></div></dialog>
+
+<script>
+// vlastni okno bez horni listy
+const host = window.chrome && window.chrome.webview;
+if (host) {
+  document.body.classList.add('app'); document.getElementById('win').hidden = false;
+  document.querySelectorAll('[data-win]').forEach(b => b.onclick = () => host.postMessage(b.dataset.win));
+  addEventListener('mousedown', e => {
+    if (e.button !== 0 || e.target.closest('button,input,textarea,select,a,label,pre,canvas,dialog,.card,#log,nav')) return;
+    if (e.clientY < 62 || e.target.closest('.brand')) host.postMessage(e.detail === 2 ? 'max' : 'drag');
+  });
+}
+const TOKEN = '__TOKEN__', $ = id => document.getElementById(id);
+let since = 0, running = new Set(), resources = [], cfgDirty = false, state = 'off';
+const hist = { cpu: [], ram: [] }, closed = new Set(), cmds = []; let cmdPos = 0;
+
+async function api(url, body) {
+  const r = await fetch(url, { method: body ? 'POST' : 'GET', headers: { 'X-Token': TOKEN }, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 403) location.reload();
+  return r.json();
+}
+function toast(t) {
+  const e = $('toast'), s = String(t);
+  const kind = /(nepoda|chyba:|neodpov|špatn|nenalez|neznám|nejde|nedá|větší|moc |mimo |nemůže|nemůžeš|už existuje|nemá |už běží|neběží|neuložím|již)/i.test(s) ? 'bad' : /(startuju|vypínám|zavírá|nahrávám|otvírám|odesláno)/i.test(s) ? 'info' : 'ok';
+  const i = s.search(/\. | \(/), title = i > 0 ? s.slice(0, i) : s.replace(/\.$/, '');
+  const sub = i > 0 ? s.slice(i + 1).trim().replace(/^\((.*?)\)\.?\s*/, '$1 · ').replace(/ · $|\.$/g, '') : '';
+  const path = { ok: 'm5 12.5 4.5 4.5L19 7.5', bad: 'M12 6v7M12 17.500v.5', info: 'M12 11v7M12 6.500V7' }[kind];
+  e.innerHTML = '<i><svg viewBox="0 0 24 24"><path d="' + path + '"/></svg></i><div><b></b><small></small></div><u></u>';
+  e.querySelector('b').textContent = title; e.querySelector('small').textContent = sub; e.querySelector('small').hidden = !sub;
+  e.className = kind; void e.offsetWidth; e.className = kind + ' on';
+  clearTimeout(e.t); e.t = setTimeout(() => e.className = kind, 3800);
+}
+async function act(url, body) { try { const j = await api(url, body); if (j.msg) toast(j.msg); return j; } catch { toast('Panel neodpovídá'); } }
+const icon = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
+function askText(text, value) {
+  return new Promise(done => {
+    const d = $('ask'), i = el('input'); i.value = value || ''; $('askText').textContent = text; $('askText').after(i); d.returnValue = '';
+    $('yes').onclick = () => d.close('y'); $('no').onclick = () => d.close();
+    i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); d.close('y'); } };
+    d.onclose = () => { i.remove(); done(d.returnValue === 'y' ? i.value : null); }; d.showModal(); i.select();
+  });
+}
+function ask(text) {
+  return new Promise(done => {
+    const d = $('ask'); $('askText').textContent = text; d.returnValue = '';
+    $('yes').onclick = () => d.close('y'); $('no').onclick = () => d.close();
+    d.onclose = () => done(d.returnValue === 'y'); d.showModal();
+  });
+}
+
+function show(tab) {
+  document.querySelectorAll('[data-tab], section').forEach(e => e.classList.remove('on'));
+  const b = document.querySelector(`[data-tab="${tab}"]`);
+  b.classList.add('on'); $(tab).classList.add('on'); $('title').textContent = b.textContent.replace(/\d+$/, '').trim();
+  if (tab === 'res') loadResources();
+  if (tab === 'files') loadFiles();
+  if (tab === 'dbt') loadDb();
+  if (tab === 'acc') loadAccess();
+  if (tab === 'cfg' && !cfgDirty) loadCfg();
+  if (tab === 'con') { $('log').scrollTop = $('log').scrollHeight; $('cmd').focus(); }
+  if (tab === 'dash') drawCharts();
+}
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => show(b.dataset.tab));
+document.querySelectorAll('[data-power]').forEach(b => b.onclick = async () => {
+  const a = b.dataset.power;
+  const q = { stop: 'Vypnout server?', restart: 'Restartovat server?', exit: 'Ukončit panel? Server se vypne.' }[a];
+  if (!q || await ask(q)) { await act('/api/power', { action: a }); if (a === 'exit' && host) setTimeout(() => host.postMessage('close'), 900); }
+});
+const connectCmd = 'connect ' + location.hostname;
+$('copy').textContent = 'F8 → ' + connectCmd;
+function copyText(t) {
+  // pres Tailscale je stranka na http, kde clipboard API neni
+  if (navigator.clipboard) return navigator.clipboard.writeText(t);
+  const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); return Promise.resolve();
+}
+$('copy').onclick = () => copyText(connectCmd).then(() => toast('Zkopírováno: ' + connectCmd));
+
+const load = k => { try { return new Set(JSON.parse(localStorage[k] || '[]')); } catch { return new Set(); } };
+const pins = load('axisPins');
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+async function loadResources() { resources = (await api('/api/resources')).list.map(r => ({ ...r, miss: [].concat(r.miss || []), warn: [].concat(r.warn || []) })); drawResources(); drawIssues(); }
+let hasIssues = false, hasPlayers = false;
+function rail() { document.body.classList.toggle('norail', !hasIssues && !hasPlayers); }
+function drawIssues() {
+  const box = $('issues'), on = state === 'on' && !booting;
+  const bad = [];
+  for (const r of resources) {
+    if (r.miss.length) bad.push([r.name, 'chybí ' + r.miss.join(', ')]);
+    else if (on && r.cat.startsWith('[axis]') && r.name !== 'axis_queue' && !running.has(r.name)) bad.push([r.name, 'neběží']);
+    if (r.warn.length) bad.push([r.name, 'bez ' + r.warn.join(', ')]);
+  }
+  $('iCount').textContent = bad.length;
+  hasIssues = bad.length > 0; rail();
+  box.textContent = bad.length ? '' : '';
+  if (!bad.length) box.append(el('div', 'none', 'Všechno v pohodě'));
+  for (const [n, why] of bad) { const d = el('div', 'row'); d.append(el('span', '', n), el('span', '', why)); box.append(d); }
+}
+function row(r, on) {
+  const up = running.has(r.name), d = el('div', 'res' + (up ? '' : ' down'));
+  const info = el('div', 'info'), head = el('div');
+  head.append(el('span', 'n', r.name));
+  if (r.ver) head.append(el('i', '', '(' + r.ver + ')'));
+  if (r.author) head.append(el('i', '', 'by ' + r.author));
+  if (r.miss.length) head.append(el('span', 'tag bad', 'chybí ' + r.miss.join(', ')));
+  else if (r.warn.length) head.append(el('span', 'tag', 'bez ' + r.warn.join(', ')));
+  info.append(head);
+  if (r.desc) { const p = el('p', '', r.desc); p.title = r.desc; info.append(p); }
+  d.append(el('i', 'dot' + (up ? ' up' : '')), info);
+  const btn = (cls, ic, label, title, fn) => { const b = el('button', cls); b.innerHTML = icon(ic); if (label) b.append(label); b.title = title; b.onclick = fn; d.append(b); return b; };
+  btn('b-ico' + (pins.has(r.name) ? ' on' : ''), 'star', '', 'Připnout nahoru', () => {
+    pins.has(r.name) ? pins.delete(r.name) : pins.add(r.name);
+    try { localStorage.axisPins = JSON.stringify([...pins]); } catch {}
+    drawResources();
+  });
+  btn('b-ico', 'folder', '', 'Otevřít složku', () => act('/api/open', { name: r.name }));
+  for (const [a, label, ic] of up ? [['restart', 'Restart', 're'], ['stop', 'Stop', 'stop']] : [['start', 'Start', 'play']])
+    btn('b-' + a, ic, label, label, () => act('/api/res', { name: r.name, action: a })).disabled = !on;
+  return d;
+}
+function drawResources() {
+  const q = $('find').value.toLowerCase(), box = $('list'), top = box.scrollTop, on = state === 'on' || state === 'starting';
+  const groups = new Map();
+  const shown = resources.filter(r => r.name.toLowerCase().includes(q) && !($('onlyOff').checked && running.has(r.name)))
+    .sort((a, b) => a.cat.localeCompare(b.cat) || a.name.localeCompare(b.name));
+  const pinned = shown.filter(r => pins.has(r.name));
+  if (pinned.length) groups.set('★ oblíbené', pinned);
+  for (const r of shown) { const c = r.cat || 'ostatní'; if (!groups.has(c)) groups.set(c, []); groups.get(c).push(r); }
+  box.textContent = '';
+  for (const [cat, items] of groups) {
+    const g = el('div', 'card group' + (closed.has(cat) && !q ? ' closed' : ''));
+    const h = el('button', 'ghead'); h.append(cat); h.insertAdjacentHTML('beforeend', icon('down'));
+    h.append(el('span', '', items.filter(r => running.has(r.name)).length + ' / ' + items.length));
+    h.onclick = () => { closed.has(cat) ? closed.delete(cat) : closed.add(cat); drawResources(); };
+    g.append(h);
+    for (const r of items) g.append(row(r, on));
+    box.append(g);
+  }
+  if (!box.childElementCount) box.innerHTML = '<div class="empty">Nic nenalezeno</div>';
+  box.scrollTop = top;
+}
+$('auto').onchange = e => act('/api/auto', { on: e.target.checked });
+$('find').oninput = drawResources; $('onlyOff').onchange = drawResources;
+$('reload').onclick = async () => { await loadResources(); toast('Seznam obnoven'); };
+$('expand').onclick = e => {
+  const all = new Set(resources.map(r => r.cat || 'ostatní'));
+  if (closed.size) { closed.clear(); e.target.textContent = 'Sbalit vše'; } else { all.forEach(c => closed.add(c)); e.target.textContent = 'Rozbalit vše'; }
+  drawResources();
+};
+
+function visible(d) {
+  const q = $('logFind').value.toLowerCase();
+  d.hidden = ($('onlyErr').checked && d.className !== 'err' && d.className !== 'wrn') || !d.textContent.toLowerCase().includes(q);
+}
+function addLog(lines) {
+  const log = $('log'), stick = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+  for (const l of lines) {
+    const d = document.createElement('div'); d.textContent = l.t;
+    if (/deprecat/i.test(l.t)) d.className = 'wrn';
+    else if (/error|failed|couldn't|could not/i.test(l.t)) d.className = 'err';
+    else if (/warn|hitch/i.test(l.t)) d.className = 'wrn';
+    else if (l.t.startsWith('> ')) d.className = 'cmd';
+    visible(d); log.append(d);
+  }
+  while (log.childElementCount > 1500) log.firstChild.remove();
+  if (stick) log.scrollTop = log.scrollHeight;
+}
+$('onlyErr').onchange = $('logFind').oninput = () => [...$('log').children].forEach(visible);
+$('clear').onclick = () => $('log').textContent = '';
+$('cmd').onkeydown = e => {
+  const i = e.target;
+  if (e.key === 'Enter' && i.value.trim()) { cmds.push(i.value); cmdPos = cmds.length; act('/api/cmd', { cmd: i.value }); i.value = ''; }
+  if (e.key === 'ArrowUp' && cmdPos > 0) { i.value = cmds[--cmdPos]; e.preventDefault(); }
+  if (e.key === 'ArrowDown') { cmdPos = Math.min(cmds.length, cmdPos + 1); i.value = cmds[cmdPos] || ''; }
+};
+
+function numbers() { $('nums').textContent = $('cfgText').value.split('\n').map((_, i) => i + 1).join('\n'); }
+function setDirty(v) { cfgDirty = v; $('dirty').textContent = v ? '● Neuložené změny' : 'server.cfg'; $('dirty').style.color = v ? '' : 'var(--mut)'; }
+async function loadCfg() { $('cfgText').value = (await api('/api/cfg')).text.replace(/\r/g, ''); numbers(); setDirty(false); }
+async function saveCfg() { const j = await act('/api/cfg', { text: $('cfgText').value.replace(/\n/g, '\r\n') }); if (j && /^Uloženo/.test(j.msg)) setDirty(false); }
+$('cfgText').oninput = () => { numbers(); setDirty(true); };
+$('cfgText').onscroll = e => $('nums').scrollTop = e.target.scrollTop;
+$('cfgLoad').onclick = async () => { if (!cfgDirty || await ask('Zahodit neuložené změny?')) loadCfg(); };
+$('cfgSave').onclick = saveCfg;
+addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey)) return;
+  if (e.key === 's' && $('cfg').classList.contains('on')) { e.preventDefault(); saveCfg(); }
+  if (e.key === 'k') { e.preventDefault(); show('res'); $('find').focus(); }
+});
+
+function chart(id, data, max, unit) {
+  const c = $(id), w = c.clientWidth, h = c.clientHeight, r = devicePixelRatio || 1;
+  if (!w) return;
+  c.width = w * r; c.height = h * r;
+  const g = c.getContext('2d'); g.scale(r, r); g.font = '11px Segoe UI, sans-serif';
+  for (let k = 0; k <= 4; k++) {
+    const y = 8 + (h - 16) * k / 4;
+    g.fillStyle = '#222428'; g.fillRect(44, y, w - 44, 1);
+    g.fillStyle = '#6b6f77'; g.fillText(Math.round(max * (4 - k) / 4) + unit, 0, y + 4);
+  }
+  if (data.length < 2) return;
+  const pt = (v, i) => [44 + i / 59 * (w - 44), h - 8 - Math.min(1, v / max) * (h - 16)];
+  g.beginPath(); data.forEach((v, i) => i ? g.lineTo(...pt(v, i)) : g.moveTo(...pt(v, i)));
+  g.strokeStyle = '#eceef0'; g.lineWidth = 1.8; g.lineJoin = 'round'; g.stroke();
+  g.lineTo(pt(0, data.length - 1)[0], h - 8); g.lineTo(44, h - 8);
+  const f = g.createLinearGradient(0, 0, 0, h); f.addColorStop(0, 'rgba(236,238,240,.16)'); f.addColorStop(1, 'rgba(236,238,240,0)');
+  g.fillStyle = f; g.fill();
+}
+function drawCharts() {
+  chart('cCpu', hist.cpu, Math.ceil(Math.max(8, ...hist.cpu) / 4) * 4, ' %');
+  chart('cRam', hist.ram, Math.ceil(Math.max(400, ...hist.ram) * 1.15 / 400) * 400, ' MB');
+}
+addEventListener('resize', drawCharts);
+
+let f8Lines = [], f8Ver = -1;
+async function loadF8() {
+  f8Lines = [].concat((await api('/api/f8')).list || []);
+  const box = $('f8Log'), end = box.scrollTop + box.clientHeight >= box.scrollHeight - 20;
+  box.textContent = f8Lines.join('\n') || 'Zatím nic. Připoj se do hry.';
+  if (end) box.scrollTop = box.scrollHeight;
+}
+$('f8Clear').onclick = async () => { await act('/api/f8', {}); loadF8(); };
+$('f8Copy').onclick = () => f8Lines.length ? copyText('Oprav tyhle chyby z F8:\n' + f8Lines.join('\n')).then(() => toast('Zkopírováno, vlož to do chatu')) : toast('F8 je prázdné');
+let errors = [], errVer = -1, booting = true, lastCount = -1, countAt = Date.now();
+const errText = list => list.map(e => `[${e.level}] [${e.src}] ${e.script} (x${e.count}): ${e.msg}` + e.detail.map(d => '\n    ' + d).join('')).join('\n');
+const copyErrors = list => copyText('Oprav tyhle chyby z mého FiveM localhostu:\n' + errText(list)).then(() => toast('Zkopírováno, vlož to do chatu'));
+async function loadErrors() {
+  errors = (await api('/api/errors')).list.map(e => ({ ...e, detail: [].concat(e.detail || []) }));
+  drawErrors();
+}
+function drawErrors() {
+  const box = $('errList'), top = box.scrollTop, groups = new Map();
+  for (const e of errors.filter(e => $('showInfo').checked || e.level !== 'info')) { if (!groups.has(e.script)) groups.set(e.script, []); groups.get(e.script).push(e); }
+  box.textContent = '';
+  for (const [name, items] of groups) {
+    const g = el('div', 'card egroup'), h = el('div', 'ehead');
+    h.append(el('b', '', name), el('span', '', items.length + (items.length === 1 ? ' záznam' : ' záznamů')));
+    const copy = el('button', '', 'Kopírovat'); copy.onclick = () => copyErrors(items); h.append(copy);
+    if (resources.some(r => r.name === name)) { const b = el('button', '', 'Restart'); b.onclick = () => act('/api/res', { name, action: 'restart' }); h.append(b); }
+    g.append(h);
+    for (const e of items) {
+      const d = el('div', 'eitem ' + e.level);
+      d.append(el('pre', '', e.msg));
+      if (e.detail.length) d.append(el('pre', 'd', e.detail.join('\n')));
+      d.append(el('small', '', (e.src === 'hra' ? 've hře (F8)' : 'server') + ' · ' + e.time + (e.count > 1 ? ' · ' + e.count + '×' : '')));
+      g.append(d);
+    }
+    box.append(g);
+  }
+  if (!groups.size) box.innerHTML = '<div class="empty">Žádné chyby. Pohoda.</div>';
+  box.scrollTop = top;
+}
+$('showInfo').onchange = drawErrors;
+$('errClear').onclick = async () => { await act('/api/errors', {}); loadErrors(); };
+$('errCopy').onclick = () => { const l = errors.filter(e => e.level !== 'info'); l.length ? copyErrors(l) : toast('Žádné chyby ke zkopírování'); };
+$('heroBtn').onclick = () => show('err');
+function hero(st, n) {
+  if (st === 'on' && booting) st = 'starting';
+  const off = st !== 'on', bad = n > 0;
+  $('hero').className = 'card hero' + (bad ? ' bad' : off ? ' idle' : '');
+  $('heroIc').setAttribute('href', bad ? '#i-bug' : off ? '#i-zap' : '#i-ok');
+  $('heroT').textContent = bad ? 'Počet chyb: ' + n : off ? { off: 'Server je vypnutý', starting: 'Server startuje...', stopping: 'Server se vypíná', lost: 'Panel neběží' }[st] : 'Všechno běží v pohodě';
+  $('heroS').textContent = bad ? 'Skripty: ' + [...new Set(errors.filter(e => e.level === 'err').map(e => e.script))].join(', ') : off ? '' : 'Ve hře: F8 a napiš connect 127.0.0.1';
+  $('heroBtn').hidden = !bad;
+}
+const names = { off: 'OFFLINE', starting: 'STARTUJE', stopping: 'VYPÍNÁ SE', on: 'ONLINE', lost: 'BEZ PANELU' };
+function badge(id, cls, text) { $(id).className = 'badge ' + cls; $(id).textContent = text; }
+const unit = (id, v, u) => $(id).innerHTML = Number(v) + '<small>' + u + '</small>';
+let ticks = 0;
+async function tick() {
+  try {
+    const s = await api('/api/state?since=' + since);
+    const changed = s.state !== state; state = s.state; since = s.seq; addLog([].concat(s.log || []));
+    badge('state', s.state, names[s.state]);
+    badge('db', s.dbRam ? 'on' : '', s.dbRam ? 'BĚŽÍ' : 'VYPNUTÁ');
+    $('bStart').disabled = s.state !== 'off'; $('bStop').disabled = $('bRestart').disabled = s.state === 'off' || s.state === 'stopping';
+    $('up').textContent = s.state === 'off' ? '-' : (s.uptime >= 3600 ? Math.floor(s.uptime / 3600) + 'h ' : '') + Math.floor(s.uptime % 3600 / 60) + 'm ' + s.uptime % 60 + 's';
+    const now = new Set([].concat(s.running || []));
+    $('resCount').textContent = now.size || '-';
+    $('players').textContent = s.players; $('hit').textContent = s.hitches; $('hit').style.color = s.hitches ? 'var(--warn)' : '';
+    unit('cpu', s.cpu, '%'); unit('ram', s.ram, 'MB'); unit('dbram', s.dbRam, 'MB');
+    $('pc').innerHTML = s.pcTotal ? Number(s.pcUsed) + '<small>/ ' + Number(s.pcTotal) + ' GB</small>' : '-';
+    if (++ticks % 2 === 0) { for (const k of ['cpu', 'ram']) { hist[k].push(s[k]); if (hist[k].length > 60) hist[k].shift(); } drawCharts(); }
+    $('errNum').textContent = s.errCount || '';
+    if (s.f8Ver !== f8Ver) { f8Ver = s.f8Ver; await loadF8(); }
+    if (s.errVer !== errVer) { errVer = s.errVer; await loadErrors(); }
+    const wasBooting = booting;
+    if (now.size !== lastCount) { lastCount = now.size; countAt = Date.now(); }
+    booting = s.state !== 'on' || s.uptime < 30 || (s.uptime < 180 && Date.now() - countAt < 10000);
+    if (wasBooting !== booting) drawIssues();
+    hero(s.state, s.errCount || 0);
+    $('auto').checked = !!s.auto;
+    const pl = [].concat(s.plist || []), pbox = $('plist'); $('pCount').textContent = pl.length; hasPlayers = pl.length > 0; rail(); pbox.textContent = '';
+    if (!pl.length) pbox.append(el('div', 'none', 'Nikdo není připojený'));
+    for (const p of pl) { const d = el('div', 'row'); d.append(el('span', '', '[' + p.id + '] ' + p.name), el('span', '', p.ping + ' ms')); pbox.append(d); }
+    if (changed || [...now].sort().join() !== [...running].sort().join()) { running = now; drawResources(); drawIssues(); }
+    if (ticks % 10 === 0 && state !== 'off') loadResources();
+  } catch {
+    state = 'lost'; badge('state', 'lost', names.lost); hero('lost', 0);
+  }
+  setTimeout(tick, 1000);
+}
+drawCharts(); loadResources().catch(() => {}); tick();
+
+// ---- soubory ----
+let dir = '', openFile = null, fileDirty = false;
+const join = (a, b) => a ? a + '/' + b : b;
+const q = encodeURIComponent;
+async function fail(j) { if (j && j.msg) toast(j.msg); return j; }
+async function loadFiles() {
+  const j = await api('/api/files?p=' + q(dir)); if (!j.list) return fail(j);
+  const crumbs = $('fPath'); crumbs.textContent = '';
+  const go = p => () => { dir = p; loadFiles(); };
+  const root = el('button', '', 'skripty'); root.onclick = go(''); crumbs.append(root);
+  dir.split('/').filter(Boolean).forEach((part, i, all) => { const b = el('button', '', part); b.onclick = go(all.slice(0, i + 1).join('/')); crumbs.append(b); });
+  const box = $('fList'); box.textContent = '';
+  const list = [].concat(j.list).sort((a, b) => b.dir - a.dir || a.name.localeCompare(b.name));
+  for (const f of list) {
+    const row = el('div', 'frow'), name = el('a', f.dir ? 'd' : ''), path = join(dir, f.name);
+    name.innerHTML = icon(f.dir ? 'folder' : 'doc'); name.append(f.name);
+    name.onclick = () => f.dir ? (dir = path, loadFiles()) : editFile(path);
+    const ren = el('button', '', 'Přejmenovat'), del = el('button', '', 'Smazat');
+    ren.onclick = async () => { const n = await askText('Nové jméno', f.name); if (n && n !== f.name) { await act('/api/fs', { action: 'rename', p: path, to: join(dir, n) }); loadFiles(); } };
+    del.onclick = async () => { if (await ask('Smazat ' + f.name + '? Půjde do koše.')) { await act('/api/fs', { action: 'delete', p: path }); loadFiles(); } };
+    row.append(name, el('small', '', f.dir ? '' : Math.ceil(f.size / 1024) + ' kB'), ren, del); box.append(row);
+  }
+  if (!list.length) box.append(el('div', 'empty', 'Prázdná složka'));
+}
+async function editFile(path) {
+  if (fileDirty && !await ask('Zahodit neuložené změny?')) return;
+  if (!/\.(lua|js|json|html|css|cfg|txt|md|sql|xml|meta|yml|ini)$/i.test(path)) return toast('Tenhle typ souboru se tu upravit nedá');
+  const j = await api('/api/file?p=' + q(path)); if (j.text === undefined) return fail(j);
+  openFile = path; fileDirty = false; $('fName').textContent = path; $('fText').value = j.text; $('fEdit').hidden = false; $('fText').focus();
+}
+async function saveFile() { if (!openFile) return; await act('/api/file', { p: openFile, text: $('fText').value }); fileDirty = false; }
+$('fText').oninput = () => fileDirty = true;
+$('fSave').onclick = saveFile;
+$('fClose').onclick = async () => { if (fileDirty && !await ask('Zahodit neuložené změny?')) return; openFile = null; fileDirty = false; $('fEdit').hidden = true; };
+addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 's' && $('files').classList.contains('on')) { e.preventDefault(); saveFile(); } });
+$('fNewDir').onclick = async () => { const n = await askText('Jméno složky'); if (n) { await act('/api/fs', { action: 'mkdir', p: join(dir, n) }); loadFiles(); } };
+$('fNewFile').onclick = async () => { const n = await askText('Jméno souboru'); if (n) { await act('/api/file', { p: join(dir, n), text: '' }); await loadFiles(); editFile(join(dir, n)); } };
+async function upload(files) {
+  let done = 0;
+  for (const [path, file] of files) {
+    if (file.size > 50 * 1048576) { toast(path + ' je větší než 50 MB'); continue; }
+    const data = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(',')[1] || ''); f.readAsDataURL(file); });
+    const j = await api('/api/upload', { p: join(dir, path), data }); if (j.ok) done++; else fail(j);
+    toast('Nahrávám ' + done + ' / ' + files.length);
+  }
+  toast('Nahráno: ' + done); loadFiles();
+}
+$('fUp').onclick = () => $('fInput').click();
+$('fInput').onchange = () => { upload([...$('fInput').files].map(f => [f.name, f])); };
+async function walk(entry, prefix, out) {
+  if (entry.isFile) out.push([prefix + entry.name, await new Promise((ok, no) => entry.file(ok, no))]);
+  else { const r = entry.createReader(); for (;;) { const part = await new Promise((ok, no) => r.readEntries(ok, no)); if (!part.length) break; for (const e of part) await walk(e, prefix + entry.name + '/', out); } }
+}
+$('files').ondragover = e => e.preventDefault();
+$('files').ondrop = async e => {
+  e.preventDefault();
+  const entries = [...e.dataTransfer.items].map(i => i.webkitGetAsEntry()).filter(Boolean), out = [];
+  for (const en of entries) await walk(en, '', out);
+  upload(out);
+};
+// ---- databaze ----
+let table = '', page = 0;
+function drawGrid(r, keys) {
+  const t = $('dGrid'), cols = [].concat(r.cols || []), rows = [].concat(r.rows || []); t.textContent = '';
+  const head = el('tr'); cols.forEach(c => head.append(el('th', '', c))); t.append(head);
+  for (const row of rows) {
+    const tr = el('tr');
+    [].concat(row).forEach((v, i) => {
+      const td = el('td', '', v);
+      if (keys.length) td.ondblclick = async () => {
+        const nv = await askText(cols[i] + ' (napiš NULL pro prázdnou hodnotu)', v); if (nv === null || nv === v) return;
+        const key = {}; keys.forEach(k => key[k] = [].concat(row)[cols.indexOf(k)]);
+        const j = await act('/api/db/cell', { table, col: cols[i], value: nv === 'NULL' ? null : nv, key }); if (j) loadTable();
+      };
+      tr.append(td);
+    });
+    t.append(tr);
+  }
+  $('dInfo').textContent = rows.length + ' řádků' + (keys.length ? ' · dvojklik na buňku ji upraví' : '');
+}
+async function loadTable() {
+  const r = await api('/api/db/table?t=' + q(table) + '&page=' + page); if (!r.cols) return fail(r);
+  drawGrid(r, [].concat(r.keys || []));
+}
+async function loadDb() {
+  const j = await api('/api/db'); if (!j.tables) return fail(j);
+  const box = $('dTables'); box.textContent = '';
+  const names = [].concat(j.tables);
+  for (const n of names) { const b = el('button', n === table ? 'on' : '', n); b.onclick = () => { table = n; page = 0; loadDb(); loadTable(); }; box.append(b); }
+  if (!names.length) box.append(el('span', '', 'Databáze je zatím prázdná'));
+}
+$('dPrev').onclick = () => { if (table && page > 0) { page--; loadTable(); } };
+$('dNext').onclick = () => { if (table) { page++; loadTable(); } };
+$('dRun').onclick = async () => {
+  const sql = $('dSql').value.trim(); if (!sql) return;
+  if (/\b(drop|delete|truncate|update|alter)\b/i.test(sql) && !await ask('Tenhle příkaz mění data. Spustit?')) return;
+  const r = await api('/api/db/sql', { sql }); if (!r.cols) return fail(r);
+  table = ''; drawGrid(r, []); toast('Hotovo');
+};
+// ---- pristup ----
+let mode = 'dev';
+const lines = id => $(id).value.split(/\s+/).filter(Boolean);
+function drawMode() { document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('sel', b.dataset.mode === mode)); }
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mode = b.dataset.mode; drawMode(); });
+async function loadAccess() {
+  const a = await api('/api/access'); if (!a.mode) return fail(a);
+  mode = a.mode; drawMode(); $('aNote').value = a.note || ''; $('aTitle').value = a.title || '';
+  $('aAdmins').value = [].concat(a.admins || []).join('\n'); $('aAllow').value = [].concat(a.allow || []).join('\n');
+  $('aInvite').textContent = a.invite;
+  const box = $('aUsers'); box.textContent = '';
+  for (const u of [].concat(a.users || [])) {
+    const row = el('div', 'frow'); row.append(el('a', '', u + (u === a.me ? ' (ty)' : '')));
+    if (u !== a.me) { const d = el('button', '', 'Smazat účet'); d.onclick = async () => { if (await ask('Smazat účet ' + u + '?')) { await act('/api/users/delete', { name: u }); loadAccess(); } }; row.append(d); }
+    box.append(row);
+  }
+}
+$('aSave').onclick = () => act('/api/access', { title: $('aTitle').value, mode, note: $('aNote').value, admins: lines('aAdmins'), allow: lines('aAllow') });
+</script>
+</body>
+</html>
